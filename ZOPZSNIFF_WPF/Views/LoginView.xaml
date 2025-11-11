@@ -1,0 +1,47 @@
+<UserControl x:Class="ZOPZSNIFF_WPF.Views.LoginView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
+    <Grid x:Name="MainGrid">
+        <Grid.Background>
+            <ImageBrush x:Name="BackgroundImageBrush" 
+                       Stretch="UniformToFill" 
+                       Opacity="1.0"/>
+        </Grid.Background>
+        <materialDesign:Card HorizontalAlignment="Center" 
+                            VerticalAlignment="Center"
+                            Width="360"
+                            Padding="24">
+            <StackPanel>
+                <TextBlock Text="Login" 
+                          FontSize="24" 
+                          FontWeight="SemiBold"
+                          Foreground="{StaticResource TextPrimaryBrush}"
+                          Margin="0,0,0,24"
+                          HorizontalAlignment="Center"/>
+                
+                <TextBlock Text="Username" 
+                          Style="{StaticResource LabelStyle}"/>
+                <TextBox x:Name="UsernameTextBox" 
+                        Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}"
+                        Margin="0,0,0,16"/>
+                
+                <TextBlock Text="Password" 
+                          Style="{StaticResource LabelStyle}"/>
+                <PasswordBox x:Name="PasswordBox" 
+                           PasswordChanged="PasswordBox_PasswordChanged"
+                           Margin="0,0,0,16"/>
+                
+                <CheckBox Content="Remember me" 
+                         IsChecked="{Binding RememberMe}"
+                         Margin="0,0,0,24"/>
+                
+                <Button Content="{Binding LoginButtonText}" 
+                       Command="{Binding LoginCommand}"
+                       Style="{StaticResource PrimaryButtonStyle}"
+                       HorizontalAlignment="Stretch"
+                       Height="44"/>
+            </StackPanel>
+        </materialDesign:Card>
+    </Grid>
+</UserControl>

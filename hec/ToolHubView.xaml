@@ -1,0 +1,200 @@
+<UserControl x:Class="ZOPZ_Panel.ToolHubView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:ZOPZ_Panel"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             mc:Ignorable="d"
+             d:DesignHeight="600" d:DesignWidth="800"
+             Background="#0F0F0F">
+    <Grid Margin="0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Tools Panel -->
+            <Border Grid.Row="0"
+                    Background="#141414"
+                    CornerRadius="6"
+                    BorderThickness="1"
+                    BorderBrush="#1A1A1A"
+                    Padding="20"
+                    Margin="0">
+                <StackPanel>
+                    <TextBlock Text="Tools" 
+                             FontSize="18"
+                             FontWeight="SemiBold"
+                             Foreground="#FFFFFF"
+                             Margin="0,0,0,20"/>
+
+                    <!-- Tool Selection -->
+                    <StackPanel Margin="0,0,0,20">
+                        <ComboBox x:Name="ToolSelectionComboBox"
+                                  materialDesign:HintAssist.Hint="Select Tool"
+                                  FontSize="14"
+                                  Foreground="#FFFFFF"
+                                  Background="#0F0F0F"
+                                  BorderThickness="1"
+                                  BorderBrush="#1A1A1A"
+                                  Padding="8,6"
+                                  MinHeight="32"
+                                  SelectionChanged="ToolSelectionComboBox_SelectionChanged">
+                            <ComboBox.Resources>
+                                <Style TargetType="ComboBoxItem">
+                                    <Setter Property="Background" Value="#0F0F0F"/>
+                                    <Setter Property="Foreground" Value="#FFFFFF"/>
+                                    <Setter Property="BorderThickness" Value="0"/>
+                                    <Style.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="#1A1A1A"/>
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ComboBox.Resources>
+                            <ComboBoxItem
+                                Content="GeoIP Lookup" />
+                            <ComboBoxItem
+                                Content="Whois Lookup" />
+                            <ComboBoxItem
+                                Content="DNS Lookup" />
+                            <ComboBoxItem
+                                Content="Email Validation" />
+                            <ComboBoxItem
+                                Content="Phone Lookup" />
+                            <ComboBoxItem
+                                Content="Domain Reputation" />
+                            <ComboBoxItem
+                                Content="Subdomain Finder" />
+                            <ComboBoxItem
+                                Content="FiveM Server Lookup" />
+                        </ComboBox>
+                    </StackPanel>
+
+                    <!-- Search Input -->
+                    <StackPanel x:Name="SearchInputPanel" Margin="0,0,0,12">
+                        <TextBlock x:Name="InputLabelTextBlock"
+                                 Text="IP Address" 
+                                 FontSize="14"
+                                 FontWeight="Medium"
+                                 Foreground="#FFFFFF"
+                                 Margin="0,0,0,8"/>
+                        
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            
+                            <TextBox x:Name="SearchInputTextBox"
+                                   Grid.Column="0"
+                                   FontSize="14"
+                                   Foreground="#FFFFFF"
+                                   Background="#0F0F0F"
+                                   BorderThickness="1"
+                                   BorderBrush="#1A1A1A"
+                                   Padding="8,6"
+                                   MinHeight="32"
+                                   CaretBrush="#2196F3"
+                                   TextChanged="SearchInputTextBox_TextChanged"
+                                   KeyDown="SearchInputTextBox_KeyDown"/>
+                            
+                            <Button x:Name="LookupButton"
+                                   Grid.Column="2"
+                                   Content="Lookup"
+                                   Background="#2196F3"
+                                   Foreground="White"
+                                   BorderThickness="0"
+                                   Padding="16,8"
+                                   FontSize="12"
+                                   FontWeight="Medium"
+                                   Cursor="Hand"
+                                   IsEnabled="False"
+                                   Click="LookupButton_Click">
+                                <Button.Style>
+                                    <Style TargetType="Button">
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Border Background="{TemplateBinding Background}"
+                                                            CornerRadius="4"
+                                                            Padding="{TemplateBinding Padding}">
+                                                        <ContentPresenter HorizontalAlignment="Center"
+                                                                      VerticalAlignment="Center"/>
+                                                    </Border>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                        <Style.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter Property="Background" Value="#1976D2"/>
+                                            </Trigger>
+                                            <Trigger Property="IsEnabled" Value="False">
+                                                <Setter Property="Background" Value="#0F0F0F"/>
+                                                <Setter Property="Foreground" Value="#808080"/>
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- Results -->
+                    <StackPanel x:Name="ResultsContainer" Visibility="Collapsed">
+                        <Grid Margin="0,0,0,12">
+                            <Button x:Name="CopyResultsButton"
+                                   Content="Copy Results"
+                                   Background="#4CAF50"
+                                   Foreground="White"
+                                   BorderThickness="0"
+                                   Padding="16,8"
+                                   FontSize="12"
+                                   FontWeight="Medium"
+                                   Cursor="Hand"
+                                   HorizontalAlignment="Right"
+                                   Click="CopyResultsButton_Click">
+                                <Button.Style>
+                                    <Style TargetType="Button">
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Border Background="{TemplateBinding Background}"
+                                                            CornerRadius="4"
+                                                            Padding="{TemplateBinding Padding}">
+                                                        <ContentPresenter HorizontalAlignment="Center"
+                                                                      VerticalAlignment="Center"/>
+                                                    </Border>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                        <Style.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter Property="Background" Value="#45A049"/>
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                        </Grid>
+                        <ScrollViewer x:Name="ResultsScrollViewer"
+                                     MaxHeight="400"
+                                     VerticalScrollBarVisibility="Auto"
+                                     HorizontalScrollBarVisibility="Disabled">
+                            <Border Background="#0F0F0F"
+                                    BorderThickness="1"
+                                    BorderBrush="#1A1A1A"
+                                    CornerRadius="4"
+                                    Padding="16">
+                                <StackPanel x:Name="ResultsPanel">
+                                    <!-- Results will be populated here -->
+                                </StackPanel>
+                            </Border>
+                        </ScrollViewer>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+</UserControl>
+

@@ -1,0 +1,43 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <ApplicationIcon>ChatGPT Image Nov 11, 2025, 12_09_46 AM.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="DiscordRichPresence" Version="1.6.1.70" />
+    <PackageReference Include="MaterialDesignColors" Version="5.*" />
+    <PackageReference Include="MaterialDesignThemes" Version="5.*" />
+    <PackageReference Include="SharpPcap" Version="6.*" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.*" />
+    <PackageReference Include="SocketIOClient" Version="3.*" />
+    <PackageReference Include="DiscordRPC" Version="1.0.0-b20190621" />
+    <PackageReference Include="System.Drawing.Common" Version="9.*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="ZOPZSNIFF\**\*.cs" />
+    <Compile Remove="test\**\*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="ZOPZSNIFF\Api\**\*.cs" />
+    <Compile Include="ZOPZSNIFF\Auth\ZopzApi.cs" />
+    <Compile Include="ZOPZSNIFF\Auth\CustomRpc.cs" />
+    <Compile Include="ZOPZSNIFF\Auth\ChatClient.cs" />
+    <Compile Include="ZOPZSNIFF\Json\**\*.cs" />
+    <Compile Include="ZOPZSNIFF\Config\**\*.cs" />
+    <Compile Include="ZOPZSNIFF\Utils\*.cs" Exclude="ZOPZSNIFF\Utils\FormHandler.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="ChatGPT Image Nov 11, 2025, 12_09_46 AM.ico" />
+  </ItemGroup>
+
+</Project>

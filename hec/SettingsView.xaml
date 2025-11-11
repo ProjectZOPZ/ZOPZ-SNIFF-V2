@@ -1,0 +1,693 @@
+<UserControl x:Class="ZOPZ_Panel.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:ZOPZ_Panel"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             mc:Ignorable="d"
+             d:DesignHeight="600" d:DesignWidth="800"
+             Background="#0F0F0F">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0">
+            <TextBlock Text="Settings" 
+                     FontSize="26" 
+                     FontWeight="Bold"
+                     Foreground="#FFFFFF"
+                     Margin="0,0,0,24"/>
+
+            <Border Background="#141414"
+                    CornerRadius="6"
+                    BorderThickness="1"
+                    BorderBrush="#1A1A1A"
+                    Padding="24">
+                <StackPanel>
+                    <TextBlock Text="API Credentials" 
+                             FontSize="18"
+                             FontWeight="SemiBold"
+                             Foreground="#FFFFFF"
+                             Margin="0,0,0,20"/>
+
+                    <StackPanel>
+                        <!-- Profile Image -->
+                        <StackPanel Margin="0,0,0,20" HorizontalAlignment="Center">
+                            <Border x:Name="ProfileImageBorder"
+                                  Width="100"
+                                  Height="100"
+                                  CornerRadius="50"
+                                  BorderThickness="0"
+                                  BorderBrush="Transparent"
+                                  Background="#1A1A1A"
+                                  HorizontalAlignment="Center"
+                                  VerticalAlignment="Center"
+                                  Margin="0,0,0,12">
+                                <Image x:Name="ProfileImage"
+                                     Stretch="UniformToFill"
+                                     ClipToBounds="True">
+                                    <Image.Clip>
+                                        <EllipseGeometry Center="50,50" RadiusX="50" RadiusY="50"/>
+                                    </Image.Clip>
+                                </Image>
+                            </Border>
+                            <Button x:Name="BrowseProfileImageButton"
+                                  Content="Change Profile Image"
+                                  Background="#1A1A1A"
+                                  Foreground="#FFFFFF"
+                                  Height="32"
+                                  FontSize="12"
+                                  Padding="12,0"
+                                  Cursor="Hand"
+                                  BorderThickness="1"
+                                  BorderBrush="#1A1A1A"
+                                  Click="BrowseProfileImageButton_Click">
+                                <Button.Style>
+                                    <Style TargetType="Button">
+                                        <Setter Property="Background" Value="#1A1A1A"/>
+                                        <Setter Property="Foreground" Value="#FFFFFF"/>
+                                        <Setter Property="BorderThickness" Value="1"/>
+                                        <Setter Property="BorderBrush" Value="#1A1A1A"/>
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Border Background="{TemplateBinding Background}"
+                                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                                            BorderThickness="{TemplateBinding BorderThickness}"
+                                                            Padding="{TemplateBinding Padding}"
+                                                            CornerRadius="4">
+                                                        <ContentPresenter HorizontalAlignment="Center" 
+                                                                      VerticalAlignment="Center"/>
+                                                    </Border>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                        <Style.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter Property="Background" Value="#2A2A2A"/>
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                            <Button x:Name="ClearProfileImageButton"
+                                  Content="Remove Image"
+                                  Background="Transparent"
+                                  Foreground="#CCCCCC"
+                                  Height="28"
+                                  FontSize="11"
+                                  Padding="8,0"
+                                  Cursor="Hand"
+                                  BorderThickness="0"
+                                  Margin="0,4,0,0"
+                                  Click="ClearProfileImageButton_Click">
+                                <Button.Style>
+                                    <Style TargetType="Button">
+                                        <Setter Property="Background" Value="Transparent"/>
+                                        <Setter Property="Foreground" Value="#CCCCCC"/>
+                                        <Setter Property="BorderThickness" Value="0"/>
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Border Background="{TemplateBinding Background}"
+                                                            Padding="{TemplateBinding Padding}"
+                                                            CornerRadius="4">
+                                                        <ContentPresenter HorizontalAlignment="Center" 
+                                                                      VerticalAlignment="Center"/>
+                                                    </Border>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                        <Style.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                        </StackPanel>
+
+                        <TextBlock Text="Username" 
+                                 FontSize="12"
+                                 Foreground="#CCCCCC"
+                                 Margin="0,0,0,4"/>
+                        <TextBox x:Name="UsernameTextBox"
+                               FontSize="14"
+                               Foreground="#FFFFFF"
+                               Background="#0F0F0F"
+                               BorderThickness="1"
+                               BorderBrush="#1A1A1A"
+                               Padding="8,6"
+                               MinHeight="32"
+                               CaretBrush="#2196F3"
+                               Margin="0,0,0,16"/>
+
+                        <TextBlock Text="Password" 
+                                 FontSize="12"
+                                 Foreground="#CCCCCC"
+                                 Margin="0,0,0,4"/>
+                        <PasswordBox x:Name="PasswordBox"
+                                   FontSize="14"
+                                   Foreground="#FFFFFF"
+                                   Background="#0F0F0F"
+                                   BorderThickness="1"
+                                   BorderBrush="#1A1A1A"
+                                   Padding="8,6"
+                                   MinHeight="32"
+                                   Margin="0,0,0,16"/>
+
+                        <!-- Auto Login Toggle -->
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,20">
+                            <TextBlock Text="Auto Login"
+                                      FontSize="12"
+                                      Foreground="#CCCCCC"
+                                      VerticalAlignment="Center"
+                                      Margin="0,0,12,0"
+                                      ToolTip="Automatically sign in when the application starts">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="#CCCCCC"/>
+                                        <Style.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter Property="Foreground" Value="#FFFFFF"/>
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <ToggleButton x:Name="AutoLoginCheckBox"
+                                         Width="50"
+                                         Height="26"
+                                         Cursor="Hand">
+                                <ToggleButton.Style>
+                                    <Style TargetType="ToggleButton">
+                                        <Setter Property="Background" Value="#3A3A3A"/>
+                                        <Setter Property="BorderThickness" Value="0"/>
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="ToggleButton">
+                                                    <Border x:Name="Track"
+                                                            Background="{TemplateBinding Background}"
+                                                            CornerRadius="13"
+                                                            Width="50"
+                                                            Height="26">
+                                                        <Border x:Name="Thumb"
+                                                                HorizontalAlignment="Left"
+                                                                Width="22"
+                                                                Height="22"
+                                                                Margin="2"
+                                                                Background="#FFFFFF"
+                                                                CornerRadius="11">
+                                                            <Border.RenderTransform>
+                                                                <TranslateTransform x:Name="ThumbTransform" X="0"/>
+                                                            </Border.RenderTransform>
+                                                        </Border>
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsChecked" Value="True">
+                                                            <Setter TargetName="Track" Property="Background" Value="#2196F3"/>
+                                                            <Trigger.EnterActions>
+                                                                <BeginStoryboard>
+                                                                    <Storyboard>
+                                                                        <DoubleAnimation Storyboard.TargetName="ThumbTransform"
+                                                                                       Storyboard.TargetProperty="X"
+                                                                                       To="24"
+                                                                                       Duration="0:0:0.2"/>
+                                                                    </Storyboard>
+                                                                </BeginStoryboard>
+                                                            </Trigger.EnterActions>
+                                                            <Trigger.ExitActions>
+                                                                <BeginStoryboard>
+                                                                    <Storyboard>
+                                                                        <DoubleAnimation Storyboard.TargetName="ThumbTransform"
+                                                                                       Storyboard.TargetProperty="X"
+                                                                                       To="0"
+                                                                                       Duration="0:0:0.2"/>
+                                                                    </Storyboard>
+                                                                </BeginStoryboard>
+                                                            </Trigger.ExitActions>
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                    </Style>
+                                </ToggleButton.Style>
+                            </ToggleButton>
+                        </StackPanel>
+
+                        <Button x:Name="SaveSettingsButton"
+                              Content="Save Settings"
+                              Background="#2196F3"
+                              Foreground="White"
+                              Height="40"
+                              FontSize="14"
+                              FontWeight="Medium"
+                              Padding="20,0"
+                              HorizontalAlignment="Stretch"
+                              Cursor="Hand"
+                              BorderThickness="0"
+                              Click="SaveSettingsButton_Click">
+                            <Button.Style>
+                                <Style TargetType="Button">
+                                    <Setter Property="Background" Value="#2196F3"/>
+                                    <Setter Property="Foreground" Value="White"/>
+                                    <Setter Property="BorderThickness" Value="0"/>
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border Background="{TemplateBinding Background}"
+                                                        Padding="{TemplateBinding Padding}"
+                                                        CornerRadius="4">
+                                                    <ContentPresenter HorizontalAlignment="Center" 
+                                                                  VerticalAlignment="Center"/>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                    <Style.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="#1976D2"/>
+                                        </Trigger>
+                                        <Trigger Property="IsPressed" Value="True">
+                                            <Setter Property="Background" Value="#1565C0"/>
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Background="#141414"
+                    CornerRadius="6"
+                    BorderThickness="1"
+                    BorderBrush="#1A1A1A"
+                    Padding="24"
+                    Margin="0,12,0,0">
+                <StackPanel>
+                    <TextBlock Text="Appearance" 
+                             FontSize="18"
+                             FontWeight="SemiBold"
+                             Foreground="#FFFFFF"
+                             Margin="0,0,0,20"/>
+
+                    <StackPanel>
+                        <TextBlock Text="Background Color" 
+                                 FontSize="12"
+                                 Foreground="#CCCCCC"
+                                 Margin="0,0,0,4"/>
+                        <Grid Margin="0,0,0,16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="BackgroundColorTextBox"
+                                   Text="#0F0F0F"
+                                   FontSize="14"
+                                   Foreground="#FFFFFF"
+                                   Background="#0F0F0F"
+                                   BorderThickness="1"
+                                   BorderBrush="#1A1A1A"
+                                   Padding="8,6"
+                                   MinHeight="32"
+                                   CaretBrush="#2196F3"
+                                   Grid.Column="0"
+                                   TextChanged="BackgroundColorTextBox_TextChanged"/>
+                            <Border x:Name="ColorPreviewBorder"
+                                  Grid.Column="2"
+                                  Width="40"
+                                  Height="32"
+                                  Background="#0F0F0F"
+                                  BorderThickness="1"
+                                  BorderBrush="#1A1A1A"
+                                  Margin="0,0,0,0"/>
+                        </Grid>
+
+                        <TextBlock Text="Background Image" 
+                                 FontSize="12"
+                                 Foreground="#CCCCCC"
+                                 Margin="0,0,0,4"/>
+                        <Grid Margin="0,0,0,16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="BackgroundImagePathTextBox"
+                                   FontSize="14"
+                                   Foreground="#FFFFFF"
+                                   Background="#0F0F0F"
+                                   BorderThickness="1"
+                                   BorderBrush="#1A1A1A"
+                                   Padding="8,6"
+                                   MinHeight="32"
+                                   CaretBrush="#2196F3"
+                                   Grid.Column="0"
+                                   IsReadOnly="True"/>
+                            <Button x:Name="BrowseImageButton"
+                                  Content="Browse..."
+                                  Background="#1A1A1A"
+                                  Foreground="#FFFFFF"
+                                  Height="32"
+                                  FontSize="12"
+                                  Padding="12,0"
+                                  Cursor="Hand"
+                                  BorderThickness="1"
+                                  BorderBrush="#1A1A1A"
+                                  Grid.Column="2"
+                                  Click="BrowseImageButton_Click">
+                                <Button.Style>
+                                    <Style TargetType="Button">
+                                        <Setter Property="Background" Value="#1A1A1A"/>
+                                        <Setter Property="Foreground" Value="#FFFFFF"/>
+                                        <Setter Property="BorderThickness" Value="1"/>
+                                        <Setter Property="BorderBrush" Value="#1A1A1A"/>
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Border Background="{TemplateBinding Background}"
+                                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                                            BorderThickness="{TemplateBinding BorderThickness}"
+                                                            Padding="{TemplateBinding Padding}"
+                                                            CornerRadius="4">
+                                                        <ContentPresenter HorizontalAlignment="Center" 
+                                                                      VerticalAlignment="Center"/>
+                                                    </Border>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                        <Style.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter Property="Background" Value="#2A2A2A"/>
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                            <Button x:Name="ClearImageButton"
+                                  Content="Clear"
+                                  Background="#1A1A1A"
+                                  Foreground="#FFFFFF"
+                                  Height="32"
+                                  FontSize="12"
+                                  Padding="12,0"
+                                  Cursor="Hand"
+                                  BorderThickness="1"
+                                  BorderBrush="#1A1A1A"
+                                  Grid.Column="4"
+                                  Click="ClearImageButton_Click">
+                                <Button.Style>
+                                    <Style TargetType="Button">
+                                        <Setter Property="Background" Value="#1A1A1A"/>
+                                        <Setter Property="Foreground" Value="#FFFFFF"/>
+                                        <Setter Property="BorderThickness" Value="1"/>
+                                        <Setter Property="BorderBrush" Value="#1A1A1A"/>
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Border Background="{TemplateBinding Background}"
+                                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                                            BorderThickness="{TemplateBinding BorderThickness}"
+                                                            Padding="{TemplateBinding Padding}"
+                                                            CornerRadius="4">
+                                                        <ContentPresenter HorizontalAlignment="Center" 
+                                                                      VerticalAlignment="Center"/>
+                                                    </Border>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                        <Style.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter Property="Background" Value="#2A2A2A"/>
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                        </Grid>
+
+                        <TextBlock Text="Image Opacity" 
+                                 FontSize="12"
+                                 Foreground="#CCCCCC"
+                                 Margin="0,0,0,4"/>
+                        <Grid Margin="0,0,0,16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="16"/>
+                                <ColumnDefinition Width="60"/>
+                            </Grid.ColumnDefinitions>
+                            <Slider x:Name="OpacitySlider"
+                                  Grid.Column="0"
+                                  Minimum="0"
+                                  Maximum="100"
+                                  Value="30"
+                                  TickFrequency="10"
+                                  IsSnapToTickEnabled="True"
+                                  VerticalAlignment="Center"
+                                  ValueChanged="OpacitySlider_ValueChanged"/>
+                            <TextBlock x:Name="OpacityValueTextBlock"
+                                     Grid.Column="2"
+                                     Text="30%"
+                                     FontSize="14"
+                                     Foreground="#FFFFFF"
+                                     VerticalAlignment="Center"
+                                     HorizontalAlignment="Right"/>
+                        </Grid>
+
+                        <TextBlock Text="DataGrid Background Color" 
+                                 FontSize="12"
+                                 Foreground="#CCCCCC"
+                                 Margin="0,0,0,4"/>
+                        <Grid Margin="0,0,0,20">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="8"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="DataGridBackgroundColorTextBox"
+                                   Text="#141414"
+                                   FontSize="14"
+                                   Foreground="#FFFFFF"
+                                   Background="#0F0F0F"
+                                   BorderThickness="1"
+                                   BorderBrush="#1A1A1A"
+                                   Padding="8,6"
+                                   MinHeight="32"
+                                   CaretBrush="#2196F3"
+                                   Grid.Column="0"
+                                   TextChanged="DataGridBackgroundColorTextBox_TextChanged"/>
+                            <Border x:Name="DataGridColorPreviewBorder"
+                                  Grid.Column="2"
+                                  Width="40"
+                                  Height="32"
+                                  Background="#141414"
+                                  BorderThickness="1"
+                                  BorderBrush="#1A1A1A"
+                                  Margin="0,0,0,0"/>
+                        </Grid>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Plan Stats Card -->
+            <Border Background="#141414"
+                    CornerRadius="6"
+                    BorderThickness="1"
+                    BorderBrush="#1A1A1A"
+                    Padding="24"
+                    Margin="0,12,0,0">
+                <StackPanel>
+                    <TextBlock Text="Plan Statistics" 
+                             FontSize="18"
+                             FontWeight="SemiBold"
+                             Foreground="#FFFFFF"
+                             Margin="0,0,0,20"/>
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Row 0 -->
+                        <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,12,16">
+                            <TextBlock Text="Username" 
+                                     FontSize="12"
+                                     Foreground="#CCCCCC"
+                                     Margin="0,0,0,4"/>
+                            <TextBlock x:Name="PlanUsernameTextBlock"
+                                     Text="-" 
+                                     FontSize="14"
+                                     FontWeight="Medium"
+                                     Foreground="#2196F3"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="0" Grid.Column="1" Margin="12,0,0,16">
+                            <TextBlock Text="Expiry" 
+                                     FontSize="12"
+                                     Foreground="#CCCCCC"
+                                     Margin="0,0,0,4"/>
+                            <TextBlock x:Name="PlanExpiryTextBlock"
+                                     Text="-" 
+                                     FontSize="14"
+                                     FontWeight="Medium"
+                                     Foreground="#2196F3"/>
+                        </StackPanel>
+
+                        <!-- Row 1 -->
+                        <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,12,16">
+                            <TextBlock Text="Max Time" 
+                                     FontSize="12"
+                                     Foreground="#CCCCCC"
+                                     Margin="0,0,0,4"/>
+                            <TextBlock x:Name="PlanMaxTimeTextBlock"
+                                     Text="-" 
+                                     FontSize="14"
+                                     FontWeight="Medium"
+                                     Foreground="#2196F3"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="1" Grid.Column="1" Margin="12,0,0,16">
+                            <TextBlock Text="Concurrents" 
+                                     FontSize="12"
+                                     Foreground="#CCCCCC"
+                                     Margin="0,0,0,4"/>
+                            <TextBlock x:Name="PlanConcurrentsTextBlock"
+                                     Text="-" 
+                                     FontSize="14"
+                                     FontWeight="Medium"
+                                     Foreground="#2196F3"/>
+                        </StackPanel>
+
+                        <!-- Row 2 -->
+                        <StackPanel Grid.Row="2" Grid.Column="0" Margin="0,0,12,16">
+                            <TextBlock Text="VIP" 
+                                     FontSize="12"
+                                     Foreground="#CCCCCC"
+                                     Margin="0,0,0,4"/>
+                            <TextBlock x:Name="PlanVipTextBlock"
+                                     Text="-" 
+                                     FontSize="14"
+                                     FontWeight="Medium"
+                                     Foreground="#2196F3"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="2" Grid.Column="1" Margin="12,0,0,16">
+                            <TextBlock Text="Admin" 
+                                     FontSize="12"
+                                     Foreground="#CCCCCC"
+                                     Margin="0,0,0,4"/>
+                            <TextBlock x:Name="PlanAdminTextBlock"
+                                     Text="-" 
+                                     FontSize="14"
+                                     FontWeight="Medium"
+                                     Foreground="#2196F3"/>
+                        </StackPanel>
+
+                        <!-- Row 3 -->
+                        <StackPanel Grid.Row="3" Grid.Column="0" Margin="0,0,12,16">
+                            <TextBlock Text="Reseller" 
+                                     FontSize="12"
+                                     Foreground="#CCCCCC"
+                                     Margin="0,0,0,4"/>
+                            <TextBlock x:Name="PlanResellerTextBlock"
+                                     Text="-" 
+                                     FontSize="14"
+                                     FontWeight="Medium"
+                                     Foreground="#2196F3"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="3" Grid.Column="1" Margin="12,0,0,16">
+                            <TextBlock Text="API Access" 
+                                     FontSize="12"
+                                     Foreground="#CCCCCC"
+                                     Margin="0,0,0,4"/>
+                            <TextBlock x:Name="PlanApiTextBlock"
+                                     Text="-" 
+                                     FontSize="14"
+                                     FontWeight="Medium"
+                                     Foreground="#2196F3"/>
+                        </StackPanel>
+
+                        <!-- Row 4 -->
+                        <StackPanel Grid.Row="4" Grid.Column="0" Margin="0,0,12,16">
+                            <TextBlock Text="Spam Bypass" 
+                                     FontSize="12"
+                                     Foreground="#CCCCCC"
+                                     Margin="0,0,0,4"/>
+                            <TextBlock x:Name="PlanSpambypassTextBlock"
+                                     Text="-" 
+                                     FontSize="14"
+                                     FontWeight="Medium"
+                                     Foreground="#2196F3"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="4" Grid.Column="1" Margin="12,0,0,16">
+                            <TextBlock Text="Blacklist Bypass" 
+                                     FontSize="12"
+                                     Foreground="#CCCCCC"
+                                     Margin="0,0,0,4"/>
+                            <TextBlock x:Name="PlanBlacklistbypassTextBlock"
+                                     Text="-" 
+                                     FontSize="14"
+                                     FontWeight="Medium"
+                                     Foreground="#2196F3"/>
+                        </StackPanel>
+
+                        <!-- Row 5 -->
+                        <StackPanel Grid.Row="5" Grid.Column="0" Margin="0,0,12,16">
+                            <TextBlock Text="Homeholder" 
+                                     FontSize="12"
+                                     Foreground="#CCCCCC"
+                                     Margin="0,0,0,4"/>
+                            <TextBlock x:Name="PlanHomeholderTextBlock"
+                                     Text="-" 
+                                     FontSize="14"
+                                     FontWeight="Medium"
+                                     Foreground="#2196F3"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="5" Grid.Column="1" Margin="12,0,0,16">
+                            <TextBlock Text="Botnet" 
+                                     FontSize="12"
+                                     Foreground="#CCCCCC"
+                                     Margin="0,0,0,4"/>
+                            <TextBlock x:Name="PlanBotnetTextBlock"
+                                     Text="-" 
+                                     FontSize="14"
+                                     FontWeight="Medium"
+                                     Foreground="#2196F3"/>
+                        </StackPanel>
+
+                        <!-- Row 6 -->
+                        <StackPanel Grid.Row="6" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,0,0,0">
+                            <TextBlock Text="Selected Theme" 
+                                     FontSize="12"
+                                     Foreground="#CCCCCC"
+                                     Margin="0,0,0,4"/>
+                            <TextBlock x:Name="PlanSelectedThemeTextBlock"
+                                     Text="-" 
+                                     FontSize="14"
+                                     FontWeight="Medium"
+                                     Foreground="#2196F3"/>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
+

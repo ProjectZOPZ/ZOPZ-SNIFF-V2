@@ -1,0 +1,1874 @@
+<UserControl x:Class="ZOPZSNIFF_WPF.Views.MainMenuView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:views="clr-namespace:ZOPZSNIFF_WPF.Views"
+             xmlns:local="clr-namespace:ZOPZSNIFF_WPF.Helpers">
+    <UserControl.Resources>
+        <local:BooleanToSniffingTextConverter x:Key="SniffingTextConverter"/>
+        <local:BooleanToArpSpoofingTextConverter x:Key="ArpSpoofingTextConverter"/>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+        
+    </UserControl.Resources>
+    <Grid x:Name="MainGrid" ClipToBounds="True">
+        <Grid.Background>
+            <ImageBrush x:Name="BackgroundImageBrush" 
+                       Stretch="UniformToFill" 
+                       Opacity="1.0"/>
+        </Grid.Background>
+        <Grid x:Name="ContentGrid" Background="#0F0F0F" ClipToBounds="True" Margin="1">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Controls Bar -->
+        <Border x:Name="ControlsBarBorder" Grid.Row="0" 
+               Background="#0F0F0F"
+               BorderThickness="0,0,0,1"
+               BorderBrush="#2A2A2A"
+               IsHitTestVisible="True">
+            <Grid Margin="24,12" IsHitTestVisible="True">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+<!-- Adapter ComboBox -->
+<ComboBox Grid.Column="0" 
+          ItemsSource="{Binding Adapters}" 
+          SelectedItem="{Binding SelectedAdapter}" 
+          DisplayMemberPath="."
+          materialDesign:HintAssist.Hint="Adapter"
+          Style="{StaticResource MaterialDesignFloatingHintComboBox}"
+          Margin="-18,0,16,0"
+          IsHitTestVisible="True">
+    <ComboBox.Resources>
+        <SolidColorBrush x:Key="MaterialDesignComboBoxPopupBackground" Color="#2D2D2D"/>
+    </ComboBox.Resources>
+</ComboBox>
+
+                <!-- Start/Stop Sniffing and ARP Spoofing Buttons -->
+                <StackPanel Grid.Column="1" 
+                           Orientation="Horizontal" 
+                           VerticalAlignment="Center"
+                           Margin="0,0,12,0">
+                    <Button Command="{Binding StartStopSniffingCommand}"
+                       MinWidth="140"
+                           Height="36"
+                           Background="#1A1A1A"
+                           Foreground="White"
+                           BorderThickness="0"
+                           Cursor="Hand"
+                           IsHitTestVisible="True"
+                           Margin="0,0,12,0">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Background="{TemplateBinding Background}"
+                                                   CornerRadius="4"
+                                                   Padding="12,0">
+                                                <ContentPresenter HorizontalAlignment="Center" 
+                                                                VerticalAlignment="Center"/>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="#2A2A2A"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="Network" Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding IsSniffing, Converter={StaticResource SniffingTextConverter}}"
+                                      FontWeight="SemiBold"
+                                      FontSize="13"
+                       VerticalAlignment="Center"
+                                      IsHitTestVisible="False"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Command="{Binding StartStopArpSpoofingCommand}"
+                           MinWidth="140"
+                           Height="36"
+                           Background="#1A1A1A"
+                           Foreground="White"
+                           BorderThickness="0"
+                           Cursor="Hand"
+                       IsHitTestVisible="True">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Background="{TemplateBinding Background}"
+                                                   CornerRadius="4"
+                                                   Padding="12,0">
+                                                <ContentPresenter HorizontalAlignment="Center" 
+                                                                VerticalAlignment="Center"/>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="#2A2A2A"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="Router" Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="{Binding IsArpSpoofing, Converter={StaticResource ArpSpoofingTextConverter}}"
+                              FontWeight="SemiBold"
+                                      FontSize="13"
+                                      VerticalAlignment="Center"
+                              IsHitTestVisible="False"/>
+                        </StackPanel>
+                </Button>
+                </StackPanel>
+
+                <!-- Icon Buttons -->
+                <StackPanel Grid.Column="2" 
+                           Orientation="Horizontal" 
+                           VerticalAlignment="Center"
+                           HorizontalAlignment="Right"
+                           IsHitTestVisible="True">
+                    <Button Command="{Binding OpenGeoToolCommand}"
+                           ToolTip="Geo Tool"
+                           Width="36"
+                           Height="36"
+                           Margin="0,0,6,0"
+                           VerticalAlignment="Center"
+                           Background="#1A1A1A"
+                           Foreground="White"
+                           BorderThickness="0"
+                           Cursor="Hand"
+                           IsHitTestVisible="True">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Background="{TemplateBinding Background}"
+                                                   CornerRadius="18"
+                                                   Width="36"
+                                                   Height="36">
+                                                <ContentPresenter HorizontalAlignment="Center" 
+                                                                VerticalAlignment="Center"/>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="#2A2A2A"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                        <materialDesign:PackIcon Kind="MapMarker" Width="18" Height="18" IsHitTestVisible="False"/>
+                    </Button>
+                    <Button Command="{Binding RefreshAdaptersCommand}"
+                           ToolTip="Refresh Adapters"
+                           Width="36"
+                           Height="36"
+                           Margin="0,0,6,0"
+                           VerticalAlignment="Center"
+                           Background="#1A1A1A"
+                           Foreground="White"
+                           BorderThickness="0"
+                           Cursor="Hand"
+                           IsHitTestVisible="True">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Background="{TemplateBinding Background}"
+                                                   CornerRadius="18"
+                                                   Width="36"
+                                                   Height="36">
+                                                <ContentPresenter HorizontalAlignment="Center" 
+                                                                VerticalAlignment="Center"/>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="#2A2A2A"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                        <materialDesign:PackIcon Kind="Refresh" Width="18" Height="18" IsHitTestVisible="False"/>
+                    </Button>
+                    <Button Command="{Binding OpenSettingsCommand}"
+                           ToolTip="Settings"
+                           Width="36"
+                           Height="36"
+                           VerticalAlignment="Center"
+                           Background="#1A1A1A"
+                           Foreground="White"
+                           BorderThickness="0"
+                           Cursor="Hand"
+                           IsHitTestVisible="True">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Background="{TemplateBinding Background}"
+                                                   CornerRadius="18"
+                                                   Width="36"
+                                                   Height="36">
+                                                <ContentPresenter HorizontalAlignment="Center" 
+                                                                VerticalAlignment="Center"/>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="#2A2A2A"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                        <materialDesign:PackIcon Kind="Cog" Width="18" Height="18" IsHitTestVisible="False"/>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Tab Control -->
+        <TabControl x:Name="MainTabControl" Grid.Row="1" SelectionChanged="TabControl_SelectionChanged" Background="#0F0F0F" BorderThickness="0">
+            <!-- Filtered Games Tab -->
+            <TabItem Header="Filtered Games" Visibility="{Binding ShowFilteredGamesTab, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <Grid Background="#0F0F0F">
+                    <Border Background="#141414" 
+                           BorderBrush="#2A2A2A" 
+                           BorderThickness="1"
+                           CornerRadius="0"
+                           Margin="0"
+                           Effect="{StaticResource CardShadowLight}">
+                    <DataGrid ItemsSource="{Binding FilteredEntries}" 
+                             AutoGenerateColumns="False"
+                             CanUserAddRows="False"
+                             CanUserResizeColumns="True"
+                             CanUserReorderColumns="False"
+                             HeadersVisibility="Column"
+                             SelectionMode="Single"
+                             HorizontalAlignment="Stretch"
+                             VerticalAlignment="Stretch"
+                             HorizontalScrollBarVisibility="Auto"
+                             VerticalScrollBarVisibility="Auto"
+                             materialDesign:DataGridAssist.ApplyMaterialDesignColumnStyles="True"
+                             materialDesign:DataGridAssist.CellPadding="8,6,4,6"
+                             materialDesign:DataGridAssist.ColumnHeaderPadding="8,6,4,6"
+                             GridLinesVisibility="None"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             RowBackground="#141414"
+                             AlternatingRowBackground="#141414">
+                            <DataGrid.RowStyle>
+                                <Style TargetType="DataGridRow" BasedOn="{x:Null}">
+                                    <Setter Property="Background" Value="#141414"/>
+                                    <Setter Property="BorderThickness" Value="0"/>
+                                    <Setter Property="Foreground" Value="White"/>
+                                    <Setter Property="FontSize" Value="12"/>
+                                    <Setter Property="FontFamily" Value="Segoe UI"/>
+                                    <Setter Property="Cursor" Value="Arrow"/>
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="DataGridRow">
+                                                <Border x:Name="DGR_Border" 
+                                                       Background="{TemplateBinding Background}" 
+                                                       BorderBrush="{TemplateBinding BorderBrush}" 
+                                                       BorderThickness="{TemplateBinding BorderThickness}" 
+                                                       SnapsToDevicePixels="True">
+                                                    <SelectiveScrollingGrid>
+                                                        <SelectiveScrollingGrid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                        </SelectiveScrollingGrid.ColumnDefinitions>
+                                                        <SelectiveScrollingGrid.RowDefinitions>
+                                                            <RowDefinition Height="*"/>
+                                                            <RowDefinition Height="Auto"/>
+                                                        </SelectiveScrollingGrid.RowDefinitions>
+                                                        <DataGridCellsPresenter Grid.Column="1" 
+                                                                              ItemsPanel="{TemplateBinding ItemsPanel}" 
+                                                                              SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+                                                        <DataGridDetailsPresenter Grid.Column="1" 
+                                                                                  Grid.Row="1" 
+                                                                                  Visibility="{TemplateBinding DetailsVisibility}"/>
+                                                        <DataGridRowHeader Grid.RowSpan="2" 
+                                                                          SelectiveScrollingGrid.SelectiveScrollingOrientation="Vertical" 
+                                                                          Visibility="{Binding HeadersVisibility, ConverterParameter={x:Static DataGridHeadersVisibility.Row}, Converter={x:Static DataGrid.HeadersVisibilityConverter}, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}"/>
+                                                    </SelectiveScrollingGrid>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="DGR_Border" Property="Background" Value="#2A2A2A"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsSelected" Value="True">
+                                                        <Setter TargetName="DGR_Border" Property="Background" Value="#2A2A2A"/>
+                                                    </Trigger>
+                                                    <MultiTrigger>
+                                                        <MultiTrigger.Conditions>
+                                                            <Condition Property="IsSelected" Value="True"/>
+                                                            <Condition Property="IsMouseOver" Value="True"/>
+                                                        </MultiTrigger.Conditions>
+                                                        <Setter TargetName="DGR_Border" Property="Background" Value="#333333"/>
+                                                    </MultiTrigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                    <Style.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="#2A2A2A"/>
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter Property="Background" Value="#2A2A2A"/>
+                                        </Trigger>
+                                        <MultiTrigger>
+                                            <MultiTrigger.Conditions>
+                                                <Condition Property="IsSelected" Value="True"/>
+                                                <Condition Property="IsMouseOver" Value="True"/>
+                                            </MultiTrigger.Conditions>
+                                            <Setter Property="Background" Value="#333333"/>
+                                        </MultiTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </DataGrid.RowStyle>
+                        <DataGrid.Columns>
+                            <!-- Geo Flag Column -->
+                            <DataGridTemplateColumn Header="" Width="24" CanUserResize="False">
+                                <DataGridTemplateColumn.CellStyle>
+                                    <Style TargetType="DataGridCell" BasedOn="{StaticResource CenteredImageCellStyle}">
+                                        <Setter Property="Padding" Value="0"/>
+                                    </Style>
+                                </DataGridTemplateColumn.CellStyle>
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Grid HorizontalAlignment="Center" 
+                                             VerticalAlignment="Center" 
+                                             Width="18" Height="18">
+                                            <Image Source="{Binding GeoFlag, TargetNullValue={x:Null}}" 
+                                                  Width="16" Height="16" 
+                                                  Stretch="Uniform"
+                                                  RenderOptions.BitmapScalingMode="HighQuality">
+                                                <Image.Style>
+                                                    <Style TargetType="Image">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding GeoFlag}" Value="{x:Null}">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Image.Style>
+                                            </Image>
+                                        </Grid>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <!-- Protected Flag Column -->
+                            <DataGridTemplateColumn Header="" Width="24" CanUserResize="False">
+                                <DataGridTemplateColumn.CellStyle>
+                                    <Style TargetType="DataGridCell" BasedOn="{StaticResource CenteredImageCellStyle}">
+                                        <Setter Property="Padding" Value="0"/>
+                                    </Style>
+                                </DataGridTemplateColumn.CellStyle>
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Grid HorizontalAlignment="Center" 
+                                             VerticalAlignment="Center" 
+                                             Width="18" Height="18">
+                                            <Image Source="{Binding ProtectedFlag, TargetNullValue={x:Null}}" 
+                                                  Width="16" Height="16" 
+                                                  Stretch="Uniform"
+                                                  RenderOptions.BitmapScalingMode="HighQuality">
+                                                <Image.Style>
+                                                    <Style TargetType="Image">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding ProtectedFlag}" Value="{x:Null}">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Image.Style>
+                                            </Image>
+                                        </Grid>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <materialDesign:DataGridTextColumn Binding="{Binding Label}" Header="Label" Width="120" MinWidth="80">
+                                <materialDesign:DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="HorizontalAlignment" Value="Left"/>
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                    </Style>
+                                </materialDesign:DataGridTextColumn.ElementStyle>
+                            </materialDesign:DataGridTextColumn>
+                            <materialDesign:DataGridTextColumn Binding="{Binding Filters}" Header="Filter Name" Width="150" MinWidth="100">
+                                <materialDesign:DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="HorizontalAlignment" Value="Left"/>
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                    </Style>
+                                </materialDesign:DataGridTextColumn.ElementStyle>
+                            </materialDesign:DataGridTextColumn>
+                            <materialDesign:DataGridTextColumn Binding="{Binding IPAddress}" Header="IP Address" Width="140" MinWidth="100">
+                                <materialDesign:DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="HorizontalAlignment" Value="Left"/>
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                    </Style>
+                                </materialDesign:DataGridTextColumn.ElementStyle>
+                            </materialDesign:DataGridTextColumn>
+                            <materialDesign:DataGridTextColumn Binding="{Binding Port}" Header="Port" Width="70" MinWidth="60">
+                                <materialDesign:DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="HorizontalAlignment" Value="Center"/>
+                                    </Style>
+                                </materialDesign:DataGridTextColumn.ElementStyle>
+                            </materialDesign:DataGridTextColumn>
+                            <materialDesign:DataGridTextColumn Binding="{Binding Country}" Header="Country" Width="120" MinWidth="90">
+                                <materialDesign:DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="HorizontalAlignment" Value="Left"/>
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                    </Style>
+                                </materialDesign:DataGridTextColumn.ElementStyle>
+                            </materialDesign:DataGridTextColumn>
+                            <materialDesign:DataGridTextColumn Binding="{Binding State}" Header="Region" Width="120" MinWidth="90">
+                                <materialDesign:DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="HorizontalAlignment" Value="Left"/>
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                    </Style>
+                                </materialDesign:DataGridTextColumn.ElementStyle>
+                            </materialDesign:DataGridTextColumn>
+                            <materialDesign:DataGridTextColumn Binding="{Binding City}" Header="City" Width="120" MinWidth="90">
+                                <materialDesign:DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="HorizontalAlignment" Value="Left"/>
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                    </Style>
+                                </materialDesign:DataGridTextColumn.ElementStyle>
+                            </materialDesign:DataGridTextColumn>
+                            <materialDesign:DataGridTextColumn Binding="{Binding ISP}" Header="ISP" Width="*" MinWidth="120">
+                                <materialDesign:DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="HorizontalAlignment" Value="Left"/>
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                    </Style>
+                                </materialDesign:DataGridTextColumn.ElementStyle>
+                            </materialDesign:DataGridTextColumn>
+                            <materialDesign:DataGridTextColumn Binding="{Binding Packets}" Header="Packets" Width="90" MinWidth="70">
+                                <materialDesign:DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="HorizontalAlignment" Value="Center"/>
+                                    </Style>
+                                </materialDesign:DataGridTextColumn.ElementStyle>
+                            </materialDesign:DataGridTextColumn>
+                        </DataGrid.Columns>
+                        <DataGrid.ContextMenu>
+                            <ContextMenu Background="#1E1E1E" 
+                                       BorderBrush="#3A3A3A"
+                                       BorderThickness="1">
+                                <MenuItem Header="Copy to Clipboard" 
+                                         Click="CopyFilteredToClipboard" 
+                                         Foreground="White"
+                                         Background="Transparent">
+                                    <MenuItem.Icon>
+                                        <materialDesign:PackIcon Kind="ContentCopy" 
+                                                               Foreground="White" 
+                                                               Width="16" 
+                                                               Height="16"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="Copy Entire Row" 
+                                         Click="CopyFilteredRowToClipboard" 
+                                         Foreground="White"
+                                         Background="Transparent">
+                                    <MenuItem.Icon>
+                                        <materialDesign:PackIcon Kind="ContentCopy" 
+                                                               Foreground="White" 
+                                                               Width="16" 
+                                                               Height="16"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <Separator Background="#3A3A3A"/>
+                                <MenuItem Header="Clear All" 
+                                         Command="{Binding ClearFilteredCommand}" 
+                                         Foreground="White"
+                                         Background="Transparent">
+                                    <MenuItem.Icon>
+                                        <materialDesign:PackIcon Kind="Delete" 
+                                                               Foreground="White" 
+                                                               Width="16" 
+                                                               Height="16"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="Clear Selected Row" 
+                                         Click="ClearSelectedFilteredRow" 
+                                         Foreground="White"
+                                         Background="Transparent">
+                                    <MenuItem.Icon>
+                                        <materialDesign:PackIcon Kind="DeleteOutline" 
+                                                               Foreground="White" 
+                                                               Width="16" 
+                                                               Height="16"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <Separator Background="#3A3A3A"/>
+                                <MenuItem Header="Ping Cell" 
+                                         Click="PingFiltered" 
+                                         Foreground="White"
+                                         Background="Transparent">
+                                    <MenuItem.Icon>
+                                        <materialDesign:PackIcon Kind="Network" 
+                                                               Foreground="White" 
+                                                               Width="16" 
+                                                               Height="16"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="Packet Analyzer" 
+                                         Click="OpenPacketAnalyzerFiltered" 
+                                         Foreground="White"
+                                         Background="Transparent">
+                                    <MenuItem.Icon>
+                                        <materialDesign:PackIcon Kind="Magnify" 
+                                                               Foreground="White" 
+                                                               Width="16" 
+                                                               Height="16"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                            </ContextMenu>
+                        </DataGrid.ContextMenu>
+                    </DataGrid>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- Other Info Tab -->
+            <TabItem Header="Other Info" Visibility="{Binding ShowOtherInfoTab, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <Grid Background="#0F0F0F">
+                    <Border Background="#141414" 
+                           BorderBrush="#2A2A2A" 
+                           BorderThickness="1"
+                           CornerRadius="0"
+                           Margin="0"
+                           Effect="{StaticResource CardShadowLight}">
+                    <DataGrid ItemsSource="{Binding UnfilteredEntries}" 
+                             AutoGenerateColumns="False"
+                             CanUserAddRows="False"
+                             CanUserResizeColumns="True"
+                             CanUserReorderColumns="False"
+                             HeadersVisibility="Column"
+                             SelectionMode="Single"
+                             HorizontalAlignment="Stretch"
+                             VerticalAlignment="Stretch"
+                             HorizontalScrollBarVisibility="Auto"
+                             VerticalScrollBarVisibility="Auto"
+                             materialDesign:DataGridAssist.ApplyMaterialDesignColumnStyles="True"
+                             materialDesign:DataGridAssist.CellPadding="8,6,4,6"
+                             materialDesign:DataGridAssist.ColumnHeaderPadding="8,6,4,6"
+                             GridLinesVisibility="None"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             RowBackground="#141414"
+                             AlternatingRowBackground="#141414">
+                            <DataGrid.RowStyle>
+                                <Style TargetType="DataGridRow" BasedOn="{x:Null}">
+                                    <Setter Property="Background" Value="#141414"/>
+                                    <Setter Property="BorderThickness" Value="0"/>
+                                    <Setter Property="Foreground" Value="White"/>
+                                    <Setter Property="FontSize" Value="12"/>
+                                    <Setter Property="FontFamily" Value="Segoe UI"/>
+                                    <Setter Property="Cursor" Value="Arrow"/>
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="DataGridRow">
+                                                <Border x:Name="DGR_Border" 
+                                                       Background="{TemplateBinding Background}" 
+                                                       BorderBrush="{TemplateBinding BorderBrush}" 
+                                                       BorderThickness="{TemplateBinding BorderThickness}" 
+                                                       SnapsToDevicePixels="True">
+                                                    <SelectiveScrollingGrid>
+                                                        <SelectiveScrollingGrid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                        </SelectiveScrollingGrid.ColumnDefinitions>
+                                                        <SelectiveScrollingGrid.RowDefinitions>
+                                                            <RowDefinition Height="*"/>
+                                                            <RowDefinition Height="Auto"/>
+                                                        </SelectiveScrollingGrid.RowDefinitions>
+                                                        <DataGridCellsPresenter Grid.Column="1" 
+                                                                              ItemsPanel="{TemplateBinding ItemsPanel}" 
+                                                                              SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+                                                        <DataGridDetailsPresenter Grid.Column="1" 
+                                                                                  Grid.Row="1" 
+                                                                                  Visibility="{TemplateBinding DetailsVisibility}"/>
+                                                        <DataGridRowHeader Grid.RowSpan="2" 
+                                                                          SelectiveScrollingGrid.SelectiveScrollingOrientation="Vertical" 
+                                                                          Visibility="{Binding HeadersVisibility, ConverterParameter={x:Static DataGridHeadersVisibility.Row}, Converter={x:Static DataGrid.HeadersVisibilityConverter}, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}"/>
+                                                    </SelectiveScrollingGrid>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="DGR_Border" Property="Background" Value="#2A2A2A"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsSelected" Value="True">
+                                                        <Setter TargetName="DGR_Border" Property="Background" Value="#2A2A2A"/>
+                                                    </Trigger>
+                                                    <MultiTrigger>
+                                                        <MultiTrigger.Conditions>
+                                                            <Condition Property="IsSelected" Value="True"/>
+                                                            <Condition Property="IsMouseOver" Value="True"/>
+                                                        </MultiTrigger.Conditions>
+                                                        <Setter TargetName="DGR_Border" Property="Background" Value="#333333"/>
+                                                    </MultiTrigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                    <Style.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="#2A2A2A"/>
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter Property="Background" Value="#2A2A2A"/>
+                                        </Trigger>
+                                        <MultiTrigger>
+                                            <MultiTrigger.Conditions>
+                                                <Condition Property="IsSelected" Value="True"/>
+                                                <Condition Property="IsMouseOver" Value="True"/>
+                                            </MultiTrigger.Conditions>
+                                            <Setter Property="Background" Value="#333333"/>
+                                        </MultiTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </DataGrid.RowStyle>
+                        <DataGrid.Columns>
+                            <!-- Geo Flag Column -->
+                            <DataGridTemplateColumn Header="" Width="24" CanUserResize="False">
+                                <DataGridTemplateColumn.CellStyle>
+                                    <Style TargetType="DataGridCell" BasedOn="{StaticResource CenteredImageCellStyle}">
+                                        <Setter Property="Padding" Value="0"/>
+                                    </Style>
+                                </DataGridTemplateColumn.CellStyle>
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Grid HorizontalAlignment="Center" 
+                                             VerticalAlignment="Center" 
+                                             Width="18" Height="18">
+                                            <Image Source="{Binding GeoFlag, TargetNullValue={x:Null}}" 
+                                                  Width="16" Height="16" 
+                                                  Stretch="Uniform"
+                                                  RenderOptions.BitmapScalingMode="HighQuality">
+                                                <Image.Style>
+                                                    <Style TargetType="Image">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding GeoFlag}" Value="{x:Null}">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Image.Style>
+                                            </Image>
+                                        </Grid>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <!-- Protected Flag Column -->
+                            <DataGridTemplateColumn Header="" Width="24" CanUserResize="False">
+                                <DataGridTemplateColumn.CellStyle>
+                                    <Style TargetType="DataGridCell" BasedOn="{StaticResource CenteredImageCellStyle}">
+                                        <Setter Property="Padding" Value="0"/>
+                                    </Style>
+                                </DataGridTemplateColumn.CellStyle>
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Grid HorizontalAlignment="Center" 
+                                             VerticalAlignment="Center" 
+                                             Width="18" Height="18">
+                                            <Image Source="{Binding ProtectedFlag, TargetNullValue={x:Null}}" 
+                                                  Width="16" Height="16" 
+                                                  Stretch="Uniform"
+                                                  RenderOptions.BitmapScalingMode="HighQuality">
+                                                <Image.Style>
+                                                    <Style TargetType="Image">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding ProtectedFlag}" Value="{x:Null}">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Image.Style>
+                                            </Image>
+                                        </Grid>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <materialDesign:DataGridTextColumn Binding="{Binding Label}" Header="Label" Width="120" MinWidth="80">
+                                <materialDesign:DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="HorizontalAlignment" Value="Left"/>
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                    </Style>
+                                </materialDesign:DataGridTextColumn.ElementStyle>
+                            </materialDesign:DataGridTextColumn>
+                            <materialDesign:DataGridTextColumn Binding="{Binding IPAddress}" Header="IP Address" Width="140" MinWidth="100">
+                                <materialDesign:DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="HorizontalAlignment" Value="Left"/>
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                    </Style>
+                                </materialDesign:DataGridTextColumn.ElementStyle>
+                            </materialDesign:DataGridTextColumn>
+                            <materialDesign:DataGridTextColumn Binding="{Binding Port}" Header="Port" Width="70" MinWidth="60">
+                                <materialDesign:DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="HorizontalAlignment" Value="Center"/>
+                                    </Style>
+                                </materialDesign:DataGridTextColumn.ElementStyle>
+                            </materialDesign:DataGridTextColumn>
+                            <materialDesign:DataGridTextColumn Binding="{Binding Country}" Header="Country" Width="120" MinWidth="90">
+                                <materialDesign:DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="HorizontalAlignment" Value="Left"/>
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                    </Style>
+                                </materialDesign:DataGridTextColumn.ElementStyle>
+                            </materialDesign:DataGridTextColumn>
+                            <materialDesign:DataGridTextColumn Binding="{Binding State}" Header="Region" Width="120" MinWidth="90">
+                                <materialDesign:DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="HorizontalAlignment" Value="Left"/>
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                    </Style>
+                                </materialDesign:DataGridTextColumn.ElementStyle>
+                            </materialDesign:DataGridTextColumn>
+                            <materialDesign:DataGridTextColumn Binding="{Binding City}" Header="City" Width="120" MinWidth="90">
+                                <materialDesign:DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="HorizontalAlignment" Value="Left"/>
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                    </Style>
+                                </materialDesign:DataGridTextColumn.ElementStyle>
+                            </materialDesign:DataGridTextColumn>
+                            <materialDesign:DataGridTextColumn Binding="{Binding ISP}" Header="ISP" Width="*" MinWidth="120">
+                                <materialDesign:DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="HorizontalAlignment" Value="Left"/>
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                    </Style>
+                                </materialDesign:DataGridTextColumn.ElementStyle>
+                            </materialDesign:DataGridTextColumn>
+                            <materialDesign:DataGridTextColumn Binding="{Binding Packets}" Header="Packets" Width="90" MinWidth="70">
+                                <materialDesign:DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="HorizontalAlignment" Value="Center"/>
+                                    </Style>
+                                </materialDesign:DataGridTextColumn.ElementStyle>
+                            </materialDesign:DataGridTextColumn>
+                        </DataGrid.Columns>
+                        <DataGrid.ContextMenu>
+                            <ContextMenu Background="#1E1E1E" 
+                                       BorderBrush="#3A3A3A"
+                                       BorderThickness="1">
+                                <MenuItem Header="Copy to Clipboard" 
+                                         Click="CopyUnfilteredToClipboard" 
+                                         Foreground="White"
+                                         Background="Transparent">
+                                    <MenuItem.Icon>
+                                        <materialDesign:PackIcon Kind="ContentCopy" 
+                                                               Foreground="White" 
+                                                               Width="16" 
+                                                               Height="16"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="Copy Entire Row" 
+                                         Click="CopyUnfilteredRowToClipboard" 
+                                         Foreground="White"
+                                         Background="Transparent">
+                                    <MenuItem.Icon>
+                                        <materialDesign:PackIcon Kind="ContentCopy" 
+                                                               Foreground="White" 
+                                                               Width="16" 
+                                                               Height="16"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <Separator Background="#3A3A3A"/>
+                                <MenuItem Header="Clear All" 
+                                         Command="{Binding ClearUnfilteredCommand}" 
+                                         Foreground="White"
+                                         Background="Transparent">
+                                    <MenuItem.Icon>
+                                        <materialDesign:PackIcon Kind="Delete" 
+                                                               Foreground="White" 
+                                                               Width="16" 
+                                                               Height="16"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="Clear Selected Row" 
+                                         Click="ClearSelectedUnfilteredRow" 
+                                         Foreground="White"
+                                         Background="Transparent">
+                                    <MenuItem.Icon>
+                                        <materialDesign:PackIcon Kind="DeleteOutline" 
+                                                               Foreground="White" 
+                                                               Width="16" 
+                                                               Height="16"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <Separator Background="#3A3A3A"/>
+                                <MenuItem Header="Ping Cell" 
+                                         Click="PingUnfiltered" 
+                                         Foreground="White"
+                                         Background="Transparent">
+                                    <MenuItem.Icon>
+                                        <materialDesign:PackIcon Kind="Network" 
+                                                               Foreground="White" 
+                                                               Width="16" 
+                                                               Height="16"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="Packet Analyzer" 
+                                         Click="OpenPacketAnalyzerUnfiltered" 
+                                         Foreground="White"
+                                         Background="Transparent">
+                                    <MenuItem.Icon>
+                                        <materialDesign:PackIcon Kind="Magnify" 
+                                                               Foreground="White" 
+                                                               Width="16" 
+                                                               Height="16"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                            </ContextMenu>
+                        </DataGrid.ContextMenu>
+                    </DataGrid>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- Xbox Tab -->
+            <TabItem Header="Xbox" x:Name="XboxTab" Visibility="{Binding ShowXboxTab, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <Grid Background="#0F0F0F">
+                    <Border Background="#141414" 
+                           BorderBrush="#2A2A2A" 
+                           BorderThickness="1"
+                           CornerRadius="0"
+                           Margin="0"
+                           Effect="{StaticResource CardShadowLight}">
+                    <DataGrid ItemsSource="{Binding XboxEntries}" 
+                             AutoGenerateColumns="False"
+                             CanUserAddRows="False"
+                             HeadersVisibility="Column"
+                             SelectionMode="Single"
+                             HorizontalAlignment="Stretch"
+                             VerticalAlignment="Stretch"
+                             materialDesign:DataGridAssist.ApplyMaterialDesignColumnStyles="True"
+                             materialDesign:DataGridAssist.CellPadding="6,4,4,4"
+                             materialDesign:DataGridAssist.ColumnHeaderPadding="6,4,4,4"
+                             GridLinesVisibility="None"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             RowBackground="#141414"
+                             AlternatingRowBackground="#141414">
+                            <DataGrid.RowStyle>
+                                <Style TargetType="DataGridRow" BasedOn="{x:Null}">
+                                    <Setter Property="Background" Value="#141414"/>
+                                    <Setter Property="BorderThickness" Value="0"/>
+                                    <Setter Property="Foreground" Value="White"/>
+                                    <Setter Property="FontSize" Value="12"/>
+                                    <Setter Property="FontFamily" Value="Segoe UI"/>
+                                    <Setter Property="Cursor" Value="Arrow"/>
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="DataGridRow">
+                                                <Border x:Name="DGR_Border" 
+                                                       Background="{TemplateBinding Background}" 
+                                                       BorderBrush="{TemplateBinding BorderBrush}" 
+                                                       BorderThickness="{TemplateBinding BorderThickness}" 
+                                                       SnapsToDevicePixels="True">
+                                                    <SelectiveScrollingGrid>
+                                                        <SelectiveScrollingGrid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                        </SelectiveScrollingGrid.ColumnDefinitions>
+                                                        <SelectiveScrollingGrid.RowDefinitions>
+                                                            <RowDefinition Height="*"/>
+                                                            <RowDefinition Height="Auto"/>
+                                                        </SelectiveScrollingGrid.RowDefinitions>
+                                                        <DataGridCellsPresenter Grid.Column="1" 
+                                                                              ItemsPanel="{TemplateBinding ItemsPanel}" 
+                                                                              SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+                                                        <DataGridDetailsPresenter Grid.Column="1" 
+                                                                                  Grid.Row="1" 
+                                                                                  Visibility="{TemplateBinding DetailsVisibility}"/>
+                                                        <DataGridRowHeader Grid.RowSpan="2" 
+                                                                          SelectiveScrollingGrid.SelectiveScrollingOrientation="Vertical" 
+                                                                          Visibility="{Binding HeadersVisibility, ConverterParameter={x:Static DataGridHeadersVisibility.Row}, Converter={x:Static DataGrid.HeadersVisibilityConverter}, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}"/>
+                                                    </SelectiveScrollingGrid>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="DGR_Border" Property="Background" Value="#2A2A2A"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsSelected" Value="True">
+                                                        <Setter TargetName="DGR_Border" Property="Background" Value="#2A2A2A"/>
+                                                    </Trigger>
+                                                    <MultiTrigger>
+                                                        <MultiTrigger.Conditions>
+                                                            <Condition Property="IsSelected" Value="True"/>
+                                                            <Condition Property="IsMouseOver" Value="True"/>
+                                                        </MultiTrigger.Conditions>
+                                                        <Setter TargetName="DGR_Border" Property="Background" Value="#333333"/>
+                                                    </MultiTrigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                    <Style.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="#2A2A2A"/>
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter Property="Background" Value="#2A2A2A"/>
+                                        </Trigger>
+                                        <MultiTrigger>
+                                            <MultiTrigger.Conditions>
+                                                <Condition Property="IsSelected" Value="True"/>
+                                                <Condition Property="IsMouseOver" Value="True"/>
+                                            </MultiTrigger.Conditions>
+                                            <Setter Property="Background" Value="#333333"/>
+                                        </MultiTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </DataGrid.RowStyle>
+                        <DataGrid.Columns>
+                            <materialDesign:DataGridTextColumn Binding="{Binding Gamertag}" Header="Username" Width="*"/>
+                            <materialDesign:DataGridTextColumn Binding="{Binding IPAddress}" Header="IP Address" Width="*"/>
+                            <materialDesign:DataGridTextColumn Binding="{Binding Port}" Header="Port" Width="*"/>
+                            <materialDesign:DataGridTextColumn Binding="{Binding Country}" Header="Country" Width="*"/>
+                            <materialDesign:DataGridTextColumn Binding="{Binding State}" Header="Region" Width="*"/>
+                            <materialDesign:DataGridTextColumn Binding="{Binding City}" Header="City" Width="*"/>
+                        </DataGrid.Columns>
+                        <DataGrid.ContextMenu>
+                            <ContextMenu Background="#1E1E1E" 
+                                       BorderBrush="#3A3A3A"
+                                       BorderThickness="1">
+                                <MenuItem Header="Copy to Clipboard" 
+                                         Click="CopyXboxToClipboard" 
+                                         Foreground="White"
+                                         Background="Transparent">
+                                    <MenuItem.Icon>
+                                        <materialDesign:PackIcon Kind="ContentCopy" 
+                                                               Foreground="White" 
+                                                               Width="16" 
+                                                               Height="16"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="Copy Entire Row" 
+                                         Click="CopyXboxRowToClipboard" 
+                                         Foreground="White"
+                                         Background="Transparent">
+                                    <MenuItem.Icon>
+                                        <materialDesign:PackIcon Kind="ContentCopy" 
+                                                               Foreground="White" 
+                                                               Width="16" 
+                                                               Height="16"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <Separator Background="#3A3A3A"/>
+                                <MenuItem Header="Clear All" 
+                                         Command="{Binding ClearXboxCommand}" 
+                                         Foreground="White"
+                                         Background="Transparent">
+                                    <MenuItem.Icon>
+                                        <materialDesign:PackIcon Kind="Delete" 
+                                                               Foreground="White" 
+                                                               Width="16" 
+                                                               Height="16"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="Clear Selected Row" 
+                                         Click="ClearSelectedXboxRow" 
+                                         Foreground="White"
+                                         Background="Transparent">
+                                    <MenuItem.Icon>
+                                        <materialDesign:PackIcon Kind="DeleteOutline" 
+                                                               Foreground="White" 
+                                                               Width="16" 
+                                                               Height="16"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <Separator Background="#3A3A3A"/>
+                                <MenuItem Header="Ping Cell" 
+                                         Click="PingXbox" 
+                                         Foreground="White"
+                                         Background="Transparent">
+                                    <MenuItem.Icon>
+                                        <materialDesign:PackIcon Kind="Network" 
+                                                               Foreground="White" 
+                                                               Width="16" 
+                                                               Height="16"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="Packet Analyzer" 
+                                         Click="OpenPacketAnalyzerXbox" 
+                                         Foreground="White"
+                                         Background="Transparent">
+                                    <MenuItem.Icon>
+                                        <materialDesign:PackIcon Kind="Magnify" 
+                                                               Foreground="White" 
+                                                               Width="16" 
+                                                               Height="16"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                            </ContextMenu>
+                        </DataGrid.ContextMenu>
+                    </DataGrid>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- PlayStation Tab -->
+            <TabItem Header="PlayStation" Visibility="{Binding ShowPlayStationTab, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <Grid Background="#0F0F0F">
+                    <Border Background="#141414" 
+                           BorderBrush="#2A2A2A" 
+                           BorderThickness="1"
+                           CornerRadius="0"
+                           Margin="0"
+                           Effect="{StaticResource CardShadowLight}">
+                    <DataGrid ItemsSource="{Binding PsnEntries}" 
+                             SelectedItem="{Binding SelectedPsnEntry}"
+                             AutoGenerateColumns="False"
+                             CanUserAddRows="False"
+                             CanUserResizeColumns="True"
+                             CanUserReorderColumns="False"
+                             HeadersVisibility="Column"
+                             SelectionMode="Single"
+                             HorizontalAlignment="Stretch"
+                             VerticalAlignment="Stretch"
+                             HorizontalScrollBarVisibility="Auto"
+                             VerticalScrollBarVisibility="Auto"
+                             materialDesign:DataGridAssist.ApplyMaterialDesignColumnStyles="True"
+                             materialDesign:DataGridAssist.CellPadding="8,6,4,6"
+                             materialDesign:DataGridAssist.ColumnHeaderPadding="8,6,4,6"
+                             GridLinesVisibility="None"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             RowBackground="#141414"
+                             AlternatingRowBackground="#141414">
+                            <DataGrid.RowStyle>
+                                <Style TargetType="DataGridRow" BasedOn="{x:Null}">
+                                    <Setter Property="Background" Value="#141414"/>
+                                    <Setter Property="BorderThickness" Value="0"/>
+                                    <Setter Property="Foreground" Value="White"/>
+                                    <Setter Property="FontSize" Value="12"/>
+                                    <Setter Property="FontFamily" Value="Segoe UI"/>
+                                    <Setter Property="Cursor" Value="Arrow"/>
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="DataGridRow">
+                                                <Border x:Name="DGR_Border" 
+                                                       Background="{TemplateBinding Background}" 
+                                                       BorderBrush="{TemplateBinding BorderBrush}" 
+                                                       BorderThickness="{TemplateBinding BorderThickness}" 
+                                                       SnapsToDevicePixels="True">
+                                                    <SelectiveScrollingGrid>
+                                                        <SelectiveScrollingGrid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                        </SelectiveScrollingGrid.ColumnDefinitions>
+                                                        <SelectiveScrollingGrid.RowDefinitions>
+                                                            <RowDefinition Height="*"/>
+                                                            <RowDefinition Height="Auto"/>
+                                                        </SelectiveScrollingGrid.RowDefinitions>
+                                                        <DataGridCellsPresenter Grid.Column="1" 
+                                                                              ItemsPanel="{TemplateBinding ItemsPanel}" 
+                                                                              SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+                                                        <DataGridDetailsPresenter Grid.Column="1" 
+                                                                                  Grid.Row="1" 
+                                                                                  Visibility="{TemplateBinding DetailsVisibility}"/>
+                                                        <DataGridRowHeader Grid.RowSpan="2" 
+                                                                          SelectiveScrollingGrid.SelectiveScrollingOrientation="Vertical" 
+                                                                          Visibility="{Binding HeadersVisibility, ConverterParameter={x:Static DataGridHeadersVisibility.Row}, Converter={x:Static DataGrid.HeadersVisibilityConverter}, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}"/>
+                                                    </SelectiveScrollingGrid>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="DGR_Border" Property="Background" Value="#2A2A2A"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsSelected" Value="True">
+                                                        <Setter TargetName="DGR_Border" Property="Background" Value="#2A2A2A"/>
+                                                    </Trigger>
+                                                    <MultiTrigger>
+                                                        <MultiTrigger.Conditions>
+                                                            <Condition Property="IsSelected" Value="True"/>
+                                                            <Condition Property="IsMouseOver" Value="True"/>
+                                                        </MultiTrigger.Conditions>
+                                                        <Setter TargetName="DGR_Border" Property="Background" Value="#333333"/>
+                                                    </MultiTrigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                    <Style.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="#2A2A2A"/>
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter Property="Background" Value="#2A2A2A"/>
+                                        </Trigger>
+                                        <MultiTrigger>
+                                            <MultiTrigger.Conditions>
+                                                <Condition Property="IsSelected" Value="True"/>
+                                                <Condition Property="IsMouseOver" Value="True"/>
+                                            </MultiTrigger.Conditions>
+                                            <Setter Property="Background" Value="#333333"/>
+                                        </MultiTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </DataGrid.RowStyle>
+                        <DataGrid.Columns>
+                            <materialDesign:DataGridTextColumn Binding="{Binding Label}" Header="Username" Width="150" MinWidth="100">
+                                <materialDesign:DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="HorizontalAlignment" Value="Left"/>
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                    </Style>
+                                </materialDesign:DataGridTextColumn.ElementStyle>
+                            </materialDesign:DataGridTextColumn>
+                            <materialDesign:DataGridTextColumn Binding="{Binding IPAddress}" Header="IP Address" Width="140" MinWidth="100">
+                                <materialDesign:DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="HorizontalAlignment" Value="Left"/>
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                    </Style>
+                                </materialDesign:DataGridTextColumn.ElementStyle>
+                            </materialDesign:DataGridTextColumn>
+                            <materialDesign:DataGridTextColumn Binding="{Binding Port}" Header="Port" Width="70" MinWidth="60">
+                                <materialDesign:DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="HorizontalAlignment" Value="Center"/>
+                                    </Style>
+                                </materialDesign:DataGridTextColumn.ElementStyle>
+                            </materialDesign:DataGridTextColumn>
+                            <materialDesign:DataGridTextColumn Binding="{Binding Country}" Header="Country" Width="120" MinWidth="90">
+                                <materialDesign:DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="HorizontalAlignment" Value="Left"/>
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                    </Style>
+                                </materialDesign:DataGridTextColumn.ElementStyle>
+                            </materialDesign:DataGridTextColumn>
+                            <materialDesign:DataGridTextColumn Binding="{Binding State}" Header="Region" Width="120" MinWidth="90">
+                                <materialDesign:DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="HorizontalAlignment" Value="Left"/>
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                    </Style>
+                                </materialDesign:DataGridTextColumn.ElementStyle>
+                            </materialDesign:DataGridTextColumn>
+                            <materialDesign:DataGridTextColumn Binding="{Binding City}" Header="City" Width="120" MinWidth="90">
+                                <materialDesign:DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="HorizontalAlignment" Value="Left"/>
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                    </Style>
+                                </materialDesign:DataGridTextColumn.ElementStyle>
+                            </materialDesign:DataGridTextColumn>
+                            <materialDesign:DataGridTextColumn Binding="{Binding ISP}" Header="ISP" Width="*" MinWidth="120">
+                                <materialDesign:DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="HorizontalAlignment" Value="Left"/>
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                    </Style>
+                                </materialDesign:DataGridTextColumn.ElementStyle>
+                            </materialDesign:DataGridTextColumn>
+                            <materialDesign:DataGridTextColumn Binding="{Binding Packets}" Header="Packets" Width="90" MinWidth="70">
+                                <materialDesign:DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="HorizontalAlignment" Value="Center"/>
+                                    </Style>
+                                </materialDesign:DataGridTextColumn.ElementStyle>
+                            </materialDesign:DataGridTextColumn>
+                        </DataGrid.Columns>
+                        <DataGrid.ContextMenu>
+                            <ContextMenu Background="#1E1E1E" 
+                                       BorderBrush="#3A3A3A"
+                                       BorderThickness="1">
+                                <MenuItem Header="Copy to Clipboard" 
+                                         Click="CopyPsnToClipboard" 
+                                         Foreground="White"
+                                         Background="Transparent">
+                                    <MenuItem.Icon>
+                                        <materialDesign:PackIcon Kind="ContentCopy" 
+                                                               Foreground="White" 
+                                                               Width="16" 
+                                                               Height="16"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="Copy Entire Row" 
+                                         Click="CopyPsnRowToClipboard" 
+                                         Foreground="White"
+                                         Background="Transparent">
+                                    <MenuItem.Icon>
+                                        <materialDesign:PackIcon Kind="ContentCopy" 
+                                                               Foreground="White" 
+                                                               Width="16" 
+                                                               Height="16"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <Separator Background="#3A3A3A"/>
+                                <MenuItem Header="Clear All" 
+                                         Command="{Binding ClearPsnCommand}" 
+                                         Foreground="White"
+                                         Background="Transparent">
+                                    <MenuItem.Icon>
+                                        <materialDesign:PackIcon Kind="Delete" 
+                                                               Foreground="White" 
+                                                               Width="16" 
+                                                               Height="16"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="Clear Selected Row" 
+                                         Click="ClearSelectedPsnRow" 
+                                         Foreground="White"
+                                         Background="Transparent">
+                                    <MenuItem.Icon>
+                                        <materialDesign:PackIcon Kind="DeleteOutline" 
+                                                               Foreground="White" 
+                                                               Width="16" 
+                                                               Height="16"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <Separator Background="#3A3A3A"/>
+                                <MenuItem Header="Ping Cell" 
+                                         Click="PingPsn" 
+                                         Foreground="White"
+                                         Background="Transparent">
+                                    <MenuItem.Icon>
+                                        <materialDesign:PackIcon Kind="Network" 
+                                                               Foreground="White" 
+                                                               Width="16" 
+                                                               Height="16"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="Packet Analyzer" 
+                                         Click="OpenPacketAnalyzerPsn" 
+                                         Foreground="White"
+                                         Background="Transparent">
+                                    <MenuItem.Icon>
+                                        <materialDesign:PackIcon Kind="Magnify" 
+                                                               Foreground="White" 
+                                                               Width="16" 
+                                                               Height="16"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                            </ContextMenu>
+                        </DataGrid.ContextMenu>
+                    </DataGrid>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- Tool Tab -->
+            <TabItem Header="Tool" x:Name="ToolTab" Visibility="{Binding ShowToolTab, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <Grid Background="#0F0F0F" Margin="16">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Tool Selection Panel -->
+                    <Border Grid.Row="0" 
+                           Background="#141414" 
+                           BorderBrush="#2A2A2A" 
+                           BorderThickness="1"
+                           CornerRadius="4"
+                           Padding="24,20"
+                                        Margin="0,0,0,16"
+                           Effect="{StaticResource CardShadowLight}">
+                        <StackPanel>
+                            <!-- Tool Selection Buttons -->
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                                <Button Content="Xbox Tool" 
+                                       Click="XboxToolButton_Click"
+                                       Style="{StaticResource FlatButtonStyle}"
+                                       MinWidth="140" 
+                                       Height="40"
+                                       Margin="0,0,12,0"/>
+                                <Button Content="Rec Room Tool" 
+                                       Click="RecRoomToolButton_Click"
+                                       Style="{StaticResource FlatButtonStyle}"
+                                       MinWidth="140" 
+                                       Height="40"
+                                       Margin="0,0,12,0"/>
+                                <Button Content="PlayStation Tool" 
+                                       Click="PlayStationToolButton_Click"
+                                       Style="{StaticResource FlatButtonStyle}"
+                                       MinWidth="140"
+                                       Height="40"/>
+                            </StackPanel>
+
+                            <!-- Xbox Token Input -->
+                            <Grid x:Name="XboxTokenPanel" 
+                                 Visibility="Collapsed"
+                                 Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox Grid.Column="0"
+                                       x:Name="XboxTokenTextBox"
+                                       materialDesign:HintAssist.Hint="XBL Token"
+                                       materialDesign:HintAssist.IsFloating="True"
+                                       Margin="0,0,12,0"/>
+                                <Button Grid.Column="1"
+                                       Content="Authorize" 
+                                       Click="XboxAuthorizeButton_Click"
+                                       Style="{StaticResource PrimaryButtonStyle}"
+                                       MinWidth="120"
+                                       Height="40"/>
+                            </Grid>
+
+                            <!-- Rec Room Token Input -->
+                            <Grid x:Name="RecRoomTokenPanel" 
+                                 Visibility="Collapsed"
+                                 Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox Grid.Column="0"
+                                       x:Name="RecRoomTokenTextBox"
+                                       materialDesign:HintAssist.Hint="Rec Room Token"
+                                       materialDesign:HintAssist.IsFloating="True"
+                                       Margin="0,0,12,0"/>
+                                <Button Grid.Column="1"
+                                       Content="Authorize" 
+                                       Click="RecRoomAuthorizeButton_Click"
+                                       Style="{StaticResource PrimaryButtonStyle}"
+                                       MinWidth="120"
+                                       Height="40"/>
+                            </Grid>
+
+                            <!-- PlayStation Token Input -->
+                            <Grid x:Name="PlayStationTokenPanel" 
+                                 Visibility="Collapsed">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox Grid.Column="0"
+                                       x:Name="PlayStationTokenTextBox"
+                                       materialDesign:HintAssist.Hint="PSN Token"
+                                       materialDesign:HintAssist.IsFloating="True"
+                                       Margin="0,0,12,0"/>
+                                <Button Grid.Column="1"
+                                       Content="Authorize" 
+                                       Click="PlayStationAuthorizeButton_Click"
+                                       Style="{StaticResource PrimaryButtonStyle}"
+                                       MinWidth="120"
+                                       Height="40"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Tool Content Area -->
+                    <ContentControl x:Name="ToolContent" Grid.Row="1" Margin="0"/>
+                </Grid>
+            </TabItem>
+
+            <!-- ARP Spoofing Tab -->
+            <TabItem Header="ARP Spoofing" Visibility="{Binding ShowArpSpoofingTab, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <Grid Background="#0F0F0F">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="24">
+                        <StackPanel>
+                            <!-- Add Manual Host Section -->
+                            <Border Background="#141414" 
+                                   BorderBrush="#2A2A2A" 
+                                   BorderThickness="1"
+                                   CornerRadius="4"
+                                   Padding="20"
+                                   Margin="0,0,0,20"
+                                   Effect="{StaticResource CardShadowLight}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0"
+                                              Text="Add Manual Host"
+                                              Foreground="White"
+                                              FontSize="13"
+                                              VerticalAlignment="Center"
+                                              Margin="0,0,12,0"/>
+                                    <TextBox Grid.Column="1"
+                                            Text="{Binding ManualHostInput, UpdateSourceTrigger=PropertyChanged}"
+                                            materialDesign:HintAssist.Hint="IP Address or Hostname"
+                                            materialDesign:HintAssist.IsFloating="True"
+                                            Margin="0,0,12,0"
+                                            KeyDown="ManualHostInput_KeyDown"/>
+                                    <Button Grid.Column="2"
+                                           Command="{Binding AddManualHostCommand}"
+                                           Content="+ Add"
+                                           Background="#1A1A1A"
+                                           Foreground="White"
+                                           BorderThickness="0"
+                                           Padding="16,8"
+                                           Cursor="Hand"
+                                           MinWidth="80"
+                                           Height="36"
+                                           Margin="0,0,12,0">
+                                        <Button.Style>
+                                            <Style TargetType="Button">
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="Button">
+                                                            <Border Background="{TemplateBinding Background}"
+                                                                   CornerRadius="4"
+                                                                   Padding="{TemplateBinding Padding}">
+                                                                <ContentPresenter HorizontalAlignment="Center" 
+                                                                                VerticalAlignment="Center"/>
+                                                            </Border>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                                <Style.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter Property="Background" Value="#2A2A2A"/>
+                                                    </Trigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
+                                    <Button Grid.Column="3"
+                                           Command="{Binding ScanArpDevicesCommand}"
+                                           Background="#1A1A1A"
+                                           Foreground="White"
+                                           BorderThickness="0"
+                                           Padding="16,8"
+                                           Cursor="Hand"
+                                           MinWidth="100"
+                                           Height="36">
+                                        <Button.Style>
+                                            <Style TargetType="Button">
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="Button">
+                                                        <Border Background="{TemplateBinding Background}"
+                                                               CornerRadius="4"
+                                                               Padding="{TemplateBinding Padding}">
+                                                            <ContentPresenter HorizontalAlignment="Center" 
+                                                                            VerticalAlignment="Center"/>
+                                                        </Border>
+                                                    </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                                <Style.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter Property="Background" Value="#2A2A2A"/>
+                                                    </Trigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                        <StackPanel Orientation="Horizontal">
+                                            <materialDesign:PackIcon Kind="Refresh" Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                            <TextBlock Text="Scan"
+                                                      FontWeight="SemiBold"
+                                                      FontSize="13"
+                                                      VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                </Grid>
+                            </Border>
+
+                            <!-- Console(s) Section -->
+                            <Border Background="#141414" 
+                                   BorderBrush="#2A2A2A" 
+                                   BorderThickness="1"
+                                   CornerRadius="4"
+                                   Padding="0"
+                                   Margin="0,0,0,20"
+                                   Effect="{StaticResource CardShadowLight}">
+                                <StackPanel>
+                                    <Border Background="#1A1A1A"
+                                           Padding="12,8"
+                                           CornerRadius="4,4,0,0">
+                                        <TextBlock Text="Console(s)"
+                                                  Foreground="White"
+                                                  FontSize="14"
+                                                  FontWeight="SemiBold"/>
+                                    </Border>
+                                    <DataGrid ItemsSource="{Binding ConsoleDevices}"
+                                 AutoGenerateColumns="False"
+                                 CanUserAddRows="False"
+                                 HeadersVisibility="Column"
+                                 SelectionMode="Single"
+                                 HorizontalAlignment="Stretch"
+                                 VerticalAlignment="Stretch"
+                                 materialDesign:DataGridAssist.ApplyMaterialDesignColumnStyles="True"
+                                 materialDesign:DataGridAssist.CellPadding="6,4,4,4"
+                                 materialDesign:DataGridAssist.ColumnHeaderPadding="6,4,4,4"
+                                 GridLinesVisibility="None"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 RowBackground="#141414"
+                                 AlternatingRowBackground="#141414">
+                            <DataGrid.RowStyle>
+                                <Style TargetType="DataGridRow" BasedOn="{x:Null}">
+                                    <Setter Property="Background" Value="#141414"/>
+                                    <Setter Property="BorderThickness" Value="0"/>
+                                    <Setter Property="Foreground" Value="White"/>
+                                    <Setter Property="FontSize" Value="12"/>
+                                    <Setter Property="FontFamily" Value="Segoe UI"/>
+                                    <Setter Property="Cursor" Value="Arrow"/>
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="DataGridRow">
+                                                <Border x:Name="DGR_Border" 
+                                                       Background="{TemplateBinding Background}" 
+                                                       BorderBrush="{TemplateBinding BorderBrush}" 
+                                                       BorderThickness="{TemplateBinding BorderThickness}" 
+                                                       SnapsToDevicePixels="True">
+                                                    <SelectiveScrollingGrid>
+                                                        <SelectiveScrollingGrid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                        </SelectiveScrollingGrid.ColumnDefinitions>
+                                                        <SelectiveScrollingGrid.RowDefinitions>
+                                                            <RowDefinition Height="*"/>
+                                                            <RowDefinition Height="Auto"/>
+                                                        </SelectiveScrollingGrid.RowDefinitions>
+                                                        <DataGridCellsPresenter Grid.Column="1" 
+                                                                              ItemsPanel="{TemplateBinding ItemsPanel}" 
+                                                                              SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+                                                        <DataGridDetailsPresenter Grid.Column="1" 
+                                                                                  Grid.Row="1" 
+                                                                                  Visibility="{TemplateBinding DetailsVisibility}"/>
+                                                        <DataGridRowHeader Grid.RowSpan="2" 
+                                                                          SelectiveScrollingGrid.SelectiveScrollingOrientation="Vertical" 
+                                                                          Visibility="{Binding HeadersVisibility, ConverterParameter={x:Static DataGridHeadersVisibility.Row}, Converter={x:Static DataGrid.HeadersVisibilityConverter}, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}"/>
+                                                    </SelectiveScrollingGrid>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="DGR_Border" Property="Background" Value="#2A2A2A"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsSelected" Value="True">
+                                                        <Setter TargetName="DGR_Border" Property="Background" Value="#2A2A2A"/>
+                                                    </Trigger>
+                                                    <MultiTrigger>
+                                                        <MultiTrigger.Conditions>
+                                                            <Condition Property="IsSelected" Value="True"/>
+                                                            <Condition Property="IsMouseOver" Value="True"/>
+                                                        </MultiTrigger.Conditions>
+                                                        <Setter TargetName="DGR_Border" Property="Background" Value="#333333"/>
+                                                    </MultiTrigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                    <Style.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="#2A2A2A"/>
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter Property="Background" Value="#2A2A2A"/>
+                                        </Trigger>
+                                        <MultiTrigger>
+                                            <MultiTrigger.Conditions>
+                                                <Condition Property="IsSelected" Value="True"/>
+                                                <Condition Property="IsMouseOver" Value="True"/>
+                                            </MultiTrigger.Conditions>
+                                            <Setter Property="Background" Value="#333333"/>
+                                        </MultiTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </DataGrid.RowStyle>
+                                            <DataGrid.Columns>
+                                                <materialDesign:DataGridTextColumn Binding="{Binding IPv4Address}" Header="IPv4 address" Width="150"/>
+                                                <materialDesign:DataGridTextColumn Binding="{Binding IPv6Address}" Header="IPv6 address" Width="150"/>
+                                                <materialDesign:DataGridTextColumn Binding="{Binding MacAddress}" Header="MAC" Width="150"/>
+                                                <materialDesign:DataGridTextColumn Binding="{Binding Vendor}" Header="Vendor" Width="*"/>
+                                            </DataGrid.Columns>
+                                            <DataGrid.ContextMenu>
+                                                <ContextMenu Background="#1E1E1E" 
+                                                           BorderBrush="#3A3A3A"
+                                                           BorderThickness="1">
+                                                    <MenuItem Header="Copy to Clipboard" 
+                                                             Command="{Binding CopyConsoleDevicesCommand}"
+                                                             Foreground="White"
+                                                             Background="Transparent">
+                                                        <MenuItem.Icon>
+                                                            <materialDesign:PackIcon Kind="ContentCopy" 
+                                                                                   Foreground="White" 
+                                                                                   Width="16" 
+                                                                                   Height="16"/>
+                                                        </MenuItem.Icon>
+                                                    </MenuItem>
+                                                    <MenuItem Header="Remove" 
+                                                             Command="{Binding RemoveConsoleDeviceCommand}"
+                                                             Foreground="White"
+                                                             Background="Transparent">
+                                                        <MenuItem.Icon>
+                                                            <materialDesign:PackIcon Kind="Delete" 
+                                                                                   Foreground="White" 
+                                                                                   Width="16" 
+                                                                                   Height="16"/>
+                                                        </MenuItem.Icon>
+                                                    </MenuItem>
+                                                </ContextMenu>
+                                            </DataGrid.ContextMenu>
+                                        </DataGrid>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Router Section -->
+                            <Border Background="#141414" 
+                                   BorderBrush="#2A2A2A" 
+                                   BorderThickness="1"
+                                   CornerRadius="4"
+                                   Padding="0"
+                                   Margin="0,0,0,0"
+                                   Effect="{StaticResource CardShadowLight}">
+                                <StackPanel>
+                                    <Border Background="#1A1A1A"
+                                           Padding="12,8"
+                                           CornerRadius="4,4,0,0">
+                                        <TextBlock Text="Router"
+                                                  Foreground="White"
+                                                  FontSize="14"
+                                                  FontWeight="SemiBold"/>
+                                    </Border>
+                                    <DataGrid ItemsSource="{Binding RouterDevices}"
+                                             AutoGenerateColumns="False"
+                                             CanUserAddRows="False"
+                                             HeadersVisibility="Column"
+                                             SelectionMode="Single"
+                                             HorizontalAlignment="Stretch"
+                                             VerticalAlignment="Stretch"
+                                             materialDesign:DataGridAssist.ApplyMaterialDesignColumnStyles="True"
+                                             materialDesign:DataGridAssist.CellPadding="6,4,4,4"
+                                             materialDesign:DataGridAssist.ColumnHeaderPadding="6,4,4,4"
+                                             GridLinesVisibility="None"
+                                             Background="Transparent"
+                                             BorderThickness="0"
+                                             RowBackground="#141414"
+                                             AlternatingRowBackground="#141414">
+                                        <DataGrid.RowStyle>
+                                            <Style TargetType="DataGridRow" BasedOn="{x:Null}">
+                                                <Setter Property="Background" Value="#141414"/>
+                                                <Setter Property="BorderThickness" Value="0"/>
+                                                <Setter Property="Foreground" Value="White"/>
+                                                <Setter Property="FontSize" Value="12"/>
+                                                <Setter Property="FontFamily" Value="Segoe UI"/>
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="DataGridRow">
+                                                            <Border x:Name="DGR_Border" 
+                                                                   Background="{TemplateBinding Background}" 
+                                                                   BorderBrush="{TemplateBinding BorderBrush}" 
+                                                                   BorderThickness="{TemplateBinding BorderThickness}" 
+                                                                   SnapsToDevicePixels="True">
+                                                                <SelectiveScrollingGrid>
+                                                                    <SelectiveScrollingGrid.ColumnDefinitions>
+                                                                        <ColumnDefinition Width="Auto"/>
+                                                                        <ColumnDefinition Width="*"/>
+                                                                    </SelectiveScrollingGrid.ColumnDefinitions>
+                                                                    <SelectiveScrollingGrid.RowDefinitions>
+                                                                        <RowDefinition Height="*"/>
+                                                                        <RowDefinition Height="Auto"/>
+                                                                    </SelectiveScrollingGrid.RowDefinitions>
+                                                                    <DataGridCellsPresenter Grid.Column="1" 
+                                                                                          ItemsPanel="{TemplateBinding ItemsPanel}" 
+                                                                                          SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+                                                                    <DataGridDetailsPresenter Grid.Column="1" 
+                                                                                              Grid.Row="1" 
+                                                                                              Visibility="{TemplateBinding DetailsVisibility}"/>
+                                                                    <DataGridRowHeader Grid.RowSpan="2" 
+                                                                                      SelectiveScrollingGrid.SelectiveScrollingOrientation="Vertical" 
+                                                                                      Visibility="{Binding HeadersVisibility, ConverterParameter={x:Static DataGridHeadersVisibility.Row}, Converter={x:Static DataGrid.HeadersVisibilityConverter}, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}"/>
+                                                                </SelectiveScrollingGrid>
+                                                            </Border>
+                                                            <ControlTemplate.Triggers>
+                                                                <Trigger Property="IsMouseOver" Value="True">
+                                                                    <Setter TargetName="DGR_Border" Property="Background" Value="#2A2A2A"/>
+                                                                </Trigger>
+                                                                <Trigger Property="IsSelected" Value="True">
+                                                                    <Setter TargetName="DGR_Border" Property="Background" Value="#2A2A2A"/>
+                                                                </Trigger>
+                                                                <MultiTrigger>
+                                                                    <MultiTrigger.Conditions>
+                                                                        <Condition Property="IsSelected" Value="True"/>
+                                                                        <Condition Property="IsMouseOver" Value="True"/>
+                                                                    </MultiTrigger.Conditions>
+                                                                    <Setter TargetName="DGR_Border" Property="Background" Value="#333333"/>
+                                                                </MultiTrigger>
+                                                            </ControlTemplate.Triggers>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                                <Style.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter Property="Background" Value="#2A2A2A"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsSelected" Value="True">
+                                                        <Setter Property="Background" Value="#2A2A2A"/>
+                                                    </Trigger>
+                                                    <MultiTrigger>
+                                                        <MultiTrigger.Conditions>
+                                                            <Condition Property="IsSelected" Value="True"/>
+                                                            <Condition Property="IsMouseOver" Value="True"/>
+                                                        </MultiTrigger.Conditions>
+                                                        <Setter Property="Background" Value="#333333"/>
+                                                    </MultiTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </DataGrid.RowStyle>
+                                        <DataGrid.Columns>
+                                            <materialDesign:DataGridTextColumn Binding="{Binding IPv4Address}" Header="IPv4 address" Width="150"/>
+                                            <materialDesign:DataGridTextColumn Binding="{Binding IPv6Address}" Header="IPv6 address" Width="150"/>
+                                            <materialDesign:DataGridTextColumn Binding="{Binding MacAddress}" Header="MAC" Width="150"/>
+                                            <materialDesign:DataGridTextColumn Binding="{Binding Vendor}" Header="Vendor" Width="*"/>
+                                        </DataGrid.Columns>
+                                        <DataGrid.ContextMenu>
+                                            <ContextMenu Background="#1E1E1E" 
+                                                       BorderBrush="#3A3A3A"
+                                                       BorderThickness="1">
+                                                <MenuItem Header="Copy to Clipboard" 
+                                                         Command="{Binding CopyRouterDevicesCommand}"
+                                                         Foreground="White"
+                                                         Background="Transparent">
+                                                    <MenuItem.Icon>
+                                                        <materialDesign:PackIcon Kind="ContentCopy" 
+                                                                               Foreground="White" 
+                                                                               Width="16" 
+                                                                               Height="16"/>
+                                                    </MenuItem.Icon>
+                                                </MenuItem>
+                                                <MenuItem Header="Remove" 
+                                                         Command="{Binding RemoveRouterDeviceCommand}"
+                                                         Foreground="White"
+                                                         Background="Transparent">
+                                                    <MenuItem.Icon>
+                                                        <materialDesign:PackIcon Kind="Delete" 
+                                                                               Foreground="White" 
+                                                                               Width="16" 
+                                                                               Height="16"/>
+                                                    </MenuItem.Icon>
+                                                </MenuItem>
+                                            </ContextMenu>
+                                        </DataGrid.ContextMenu>
+                                    </DataGrid>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </TabItem>
+        </TabControl>
+
+        <!-- Status Bar -->
+        <Border Grid.Row="2" 
+               Background="Transparent"
+               BorderThickness="0,1,0,0"
+               BorderBrush="Transparent"
+               IsHitTestVisible="True">
+            <Grid Margin="24,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Status Label -->
+                <TextBlock Grid.Column="0"
+                          Text="{Binding Status}" 
+                          Foreground="White"
+                          FontSize="13"
+                          VerticalAlignment="Center"
+                          Margin="0,0,20,0"/>
+
+                <!-- PSN TextBoxes -->
+                <StackPanel Grid.Column="2" 
+                           x:Name="PsnTextBoxesPanel"
+                           Orientation="Horizontal"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           Visibility="Collapsed">
+                    <TextBox MinWidth="180" 
+                            Text="{Binding YourUsername, UpdateSourceTrigger=PropertyChanged}"
+                            materialDesign:HintAssist.Hint="Your PSN"
+                            MaxLength="50"/>
+                    <TextBox MinWidth="180" 
+                            Margin="12,0,0,0"
+                            Text="{Binding TargetPsn, UpdateSourceTrigger=PropertyChanged}"
+                            materialDesign:HintAssist.Hint="Target PSN"
+                            MaxLength="50"
+                            KeyDown="TargetPsnTextBox_KeyDown"/>
+                    <Button Command="{Binding DecryptPsnPacketsCommand}"
+                           Content="Decrypt"
+                           Background="#1A1A1A"
+                           Foreground="White"
+                           BorderThickness="0"
+                           Padding="16,8"
+                           Cursor="Hand"
+                           MinWidth="100"
+                           Height="36"
+                           Margin="12,0,0,0"
+                           materialDesign:ButtonProgressAssist.IsIndeterminate="True"
+                           materialDesign:ButtonProgressAssist.IsIndicatorVisible="{Binding IsDecrypting}"
+                           materialDesign:ButtonProgressAssist.Value="-1">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Background="{TemplateBinding Background}"
+                                                   CornerRadius="4"
+                                                   Padding="{TemplateBinding Padding}">
+                                                <ContentPresenter HorizontalAlignment="Center" 
+                                                                VerticalAlignment="Center"/>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="#2A2A2A"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+        </Grid>
+    </Grid>
+</UserControl>

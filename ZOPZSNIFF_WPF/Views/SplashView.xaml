@@ -1,0 +1,43 @@
+<UserControl x:Class="ZOPZSNIFF_WPF.Views.SplashView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes">
+    <UserControl.Resources>
+        <Style TargetType="TextBlock">
+            <Setter Property="RenderOptions.BitmapScalingMode" Value="LowQuality"/>
+            <Setter Property="RenderOptions.CachingHint" Value="Cache"/>
+        </Style>
+    </UserControl.Resources>
+    <Grid Background="#0A0A0A">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Animated Text - Simplified for performance -->
+        <TextBlock Grid.Row="1"
+                  Text="{Binding DisplayText}"
+                  FontSize="42"
+                  FontWeight="Bold"
+                  Foreground="White"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center"
+                  TextAlignment="Center"
+                  SnapsToDevicePixels="True"
+                  UseLayoutRounding="True"/>
+
+        <!-- Progress Bar - Modern Flat 3D -->
+        <Grid Grid.Row="2" 
+             Margin="42,0,42,50"
+             VerticalAlignment="Bottom">
+            <ProgressBar Value="{Binding ProgressValue}"
+                        Maximum="100"
+                        Height="8"
+                        Background="#1A1A1A"
+                        Foreground="#2196F3"
+                        BorderThickness="0"/>
+        </Grid>
+    </Grid>
+</UserControl>
+
