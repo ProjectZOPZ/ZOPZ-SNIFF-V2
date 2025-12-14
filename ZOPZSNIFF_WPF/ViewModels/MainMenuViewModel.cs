@@ -2,6 +2,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Linq;
 using System.Net;
@@ -38,18 +39,147 @@ namespace ZOPZSNIFF_WPF.ViewModels
 {
     public class MainMenuViewModel : BaseViewModel
     {
+        // Static OUI dictionary for optimized MAC vendor lookup (O(1) instead of O(n))
+        private static readonly Dictionary<string, string> _ouiVendorMap = new()
+        {
+            // Sony PlayStation OUIs
+            { "001B59", "Sony Interactive Entertainment" },
+            { "001B5A", "Sony Interactive Entertainment" },
+            { "001B5B", "Sony Interactive Entertainment" },
+            { "001B5C", "Sony Interactive Entertainment" },
+            { "001B5D", "Sony Interactive Entertainment" },
+            { "001B5E", "Sony Interactive Entertainment" },
+            { "7C2E0D", "Sony Interactive Entertainment" },
+            { "AC9B0A", "Sony Interactive Entertainment" },
+            { "F0BF97", "Sony Interactive Entertainment" },
+            // Microsoft Xbox OUIs
+            { "001D7D", "Microsoft Corporation" },
+            { "001D7E", "Microsoft Corporation" },
+            { "001D7F", "Microsoft Corporation" },
+            { "001DD8", "Microsoft Corporation" },
+            { "001FA7", "Microsoft Corporation" },
+            { "002248", "Microsoft Corporation" },
+            { "5C260A", "Microsoft Corporation" },
+            { "7C6D62", "Microsoft Corporation" },
+            { "E4121D", "Microsoft Corporation" },
+            { "F0AD4E", "Microsoft Corporation" },
+            { "F4F26D", "Microsoft Corporation" },
+            // Nintendo OUIs
+            { "0019B7", "Nintendo Co., Ltd." },
+            { "0019B8", "Nintendo Co., Ltd." },
+            { "0019B9", "Nintendo Co., Ltd." },
+            { "001E35", "Nintendo Co., Ltd." },
+            { "001F32", "Nintendo Co., Ltd." },
+            { "0024D0", "Nintendo Co., Ltd." },
+            { "D0DF9A", "Nintendo Co., Ltd." },
+            { "E0E751", "Nintendo Co., Ltd." },
+            // Cisco Systems OUIs (common router/network equipment)
+            { "001731", "Cisco Systems" },
+            { "001732", "Cisco Systems" },
+            { "001733", "Cisco Systems" },
+            { "000A41", "Cisco Systems" },
+            { "000A3A", "Cisco Systems" },
+            { "000A8A", "Cisco Systems" },
+            { "000C41", "Cisco Systems" },
+            { "000C85", "Cisco Systems" },
+            { "0010A7", "Cisco Systems" },
+            { "0010F6", "Cisco Systems" },
+            // Netgear OUIs
+            { "001A2F", "Netgear" },
+            { "001A30", "Netgear" },
+            { "001A31", "Netgear" },
+            { "001E2A", "Netgear" },
+            { "001F33", "Netgear" },
+            // TP-Link OUIs
+            { "001B11", "TP-Link Technologies" },
+            { "001B12", "TP-Link Technologies" },
+            { "001B13", "TP-Link Technologies" },
+            { "001B14", "TP-Link Technologies" },
+            { "001B15", "TP-Link Technologies" },
+            { "001B16", "TP-Link Technologies" },
+            { "001B17", "TP-Link Technologies" },
+            { "001B18", "TP-Link Technologies" },
+            { "001B19", "TP-Link Technologies" },
+            { "001B1A", "TP-Link Technologies" },
+            { "001B1B", "TP-Link Technologies" },
+            { "001B1C", "TP-Link Technologies" },
+            { "001B1D", "TP-Link Technologies" },
+            { "001B1E", "TP-Link Technologies" },
+            { "001B1F", "TP-Link Technologies" },
+            { "001B20", "TP-Link Technologies" },
+            { "001B21", "TP-Link Technologies" },
+            { "001B22", "TP-Link Technologies" },
+            { "001B23", "TP-Link Technologies" },
+            { "001B24", "TP-Link Technologies" },
+            { "001B25", "TP-Link Technologies" },
+            { "001B26", "TP-Link Technologies" },
+            { "001B27", "TP-Link Technologies" },
+            { "001B28", "TP-Link Technologies" },
+            { "001B29", "TP-Link Technologies" },
+            { "001B2A", "TP-Link Technologies" },
+            { "001B2B", "TP-Link Technologies" },
+            { "001B2C", "TP-Link Technologies" },
+            { "001B2D", "TP-Link Technologies" },
+            { "001B2E", "TP-Link Technologies" },
+            { "001B2F", "TP-Link Technologies" },
+            { "001B30", "TP-Link Technologies" },
+            { "001B31", "TP-Link Technologies" },
+            { "001B32", "TP-Link Technologies" },
+            { "001B33", "TP-Link Technologies" },
+            { "001B34", "TP-Link Technologies" },
+            { "001B35", "TP-Link Technologies" },
+            { "001B36", "TP-Link Technologies" },
+            { "001B37", "TP-Link Technologies" },
+            { "001B38", "TP-Link Technologies" },
+            { "001B39", "TP-Link Technologies" },
+            { "001B3A", "TP-Link Technologies" },
+            { "001B3B", "TP-Link Technologies" },
+            { "001B3C", "TP-Link Technologies" },
+            { "001B3D", "TP-Link Technologies" },
+            { "001B3E", "TP-Link Technologies" },
+            { "001B3F", "TP-Link Technologies" },
+            { "001B40", "TP-Link Technologies" },
+            { "001B41", "TP-Link Technologies" },
+            { "001B42", "TP-Link Technologies" },
+            { "001B43", "TP-Link Technologies" },
+            { "001B44", "TP-Link Technologies" },
+            { "001B45", "TP-Link Technologies" },
+            { "001B46", "TP-Link Technologies" },
+            { "001B47", "TP-Link Technologies" },
+            { "001B48", "TP-Link Technologies" },
+            { "001B49", "TP-Link Technologies" },
+            { "001B4A", "TP-Link Technologies" },
+            { "001B4B", "TP-Link Technologies" },
+            { "001B4C", "TP-Link Technologies" },
+            { "001B4D", "TP-Link Technologies" },
+            { "001B4E", "TP-Link Technologies" },
+            { "001B4F", "TP-Link Technologies" },
+            { "001B50", "TP-Link Technologies" },
+            { "001B51", "TP-Link Technologies" },
+            { "001B52", "TP-Link Technologies" },
+            { "001B53", "TP-Link Technologies" },
+            { "001B54", "TP-Link Technologies" },
+            { "001B55", "TP-Link Technologies" },
+            { "001B56", "TP-Link Technologies" },
+            { "001B57", "TP-Link Technologies" },
+            { "001B58", "TP-Link Technologies" }
+        };
+
         private readonly ZOPZ_SNIFF.Utils.SnifferHandler snifferHandler;
         private readonly UserInfo userInfo = Configuration.UserInfoConfig!;
         private readonly Sniffer sniffer = Configuration.SnifferConfig!;
         private readonly InfoStorage infoStorage = Configuration.InfoStorage!;
+        private readonly Services.ArpSpoofingService arpSpoofingService = new();
 
         private readonly ObservableCollection<FilteredEntryModel> _filteredEntries = new();
         private readonly ObservableCollection<UnfilteredEntryModel> _unfilteredEntries = new();
         private readonly ObservableCollection<PsnEntryModel> _psnEntries = new();
         private readonly ObservableCollection<XboxEntryModel> _xboxEntries = new();
+        private readonly ObservableCollection<PcEntryModel> _pcEntries = new();
         private PsnEntryModel? _selectedPsnEntry;
-        private readonly ObservableCollection<ArpDeviceModel> _consoleDevices = new();
-        private readonly ObservableCollection<ArpDeviceModel> _routerDevices = new();
+        private PcEntryModel? _selectedPcEntry;
+        private readonly BindingList<ArpOutput> _arpDevices = new();
+        private readonly List<IPAddress> _localAddresses = new();
 
         private readonly ConcurrentDictionary<string, bool> _processingPackets = new();
         private readonly ConcurrentDictionary<string, List<Packet>> _packets = new();
@@ -62,6 +192,7 @@ namespace ZOPZSNIFF_WPF.ViewModels
         private readonly Dictionary<string, FilteredEntryModel> _filteredEntriesByIp = new(); // O(1) IP lookups
         private readonly Dictionary<string, UnfilteredEntryModel> _unfilteredEntriesByIp = new(); // O(1) IP lookups
         private readonly Dictionary<string, PsnEntryModel> _psnEntriesByIp = new(); // O(1) IP lookups for PSN entries
+        private readonly Dictionary<string, PcEntryModel> _pcEntriesByIp = new(); // O(1) IP lookups for PC entries
         
         // Performance optimizations: Caching
         private readonly ConcurrentDictionary<string, ImageSource> _imageCache = new(); // Cache image conversions
@@ -76,6 +207,12 @@ namespace ZOPZSNIFF_WPF.ViewModels
         
         // Performance optimizations: Geolocation request limiting
         private readonly System.Threading.SemaphoreSlim _geoRequestSemaphore = new System.Threading.SemaphoreSlim(5, 5);
+        
+        // Performance optimizations: Collection size limits to prevent memory bloat
+        private const int MAX_FILTERED_ENTRIES = 2000;
+        private const int MAX_UNFILTERED_ENTRIES = 2000;
+        private const int MAX_PSN_ENTRIES = 1000;
+        private const int MAX_XBOX_ENTRIES = 1000;
 
         // Game ports mapping - hard set ports for game detection
         private readonly Dictionary<string, ushort> _gamePorts = new()
@@ -160,12 +297,17 @@ namespace ZOPZSNIFF_WPF.ViewModels
         private string _manualHostInput = string.Empty;
         private string _decryptGameName = string.Empty;
         private string _decryptedResult = string.Empty;
+        private ArpOutput? _selectedSourceDevice;
+        private ArpOutput? _selectedTargetDevice;
+        private bool _nullRouteEnabled = false;
+        private bool _isScanning = false;
         
         // Tab visibility properties
         private bool _showFilteredGamesTab = true;
         private bool _showOtherInfoTab = true;
         private bool _showXboxTab = true;
         private bool _showPlayStationTab = true;
+        private bool _showPcTab = true;
         private bool _showToolTab = true;
         private bool _showArpSpoofingTab = true;
 
@@ -173,6 +315,7 @@ namespace ZOPZSNIFF_WPF.ViewModels
         public ObservableCollection<UnfilteredEntryModel> UnfilteredEntries => _unfilteredEntries;
         public ObservableCollection<PsnEntryModel> PsnEntries => _psnEntries;
         public ObservableCollection<XboxEntryModel> XboxEntries => _xboxEntries;
+        public ObservableCollection<PcEntryModel> PcEntries => _pcEntries;
         
         public PsnEntryModel? SelectedPsnEntry
         {
@@ -188,9 +331,48 @@ namespace ZOPZSNIFF_WPF.ViewModels
                 }
             }
         }
-        public ObservableCollection<ArpDeviceModel> ConsoleDevices => _consoleDevices;
-        public ObservableCollection<ArpDeviceModel> RouterDevices => _routerDevices;
+
+        public PcEntryModel? SelectedPcEntry
+        {
+            get => _selectedPcEntry;
+            set 
+            { 
+                _selectedPcEntry = value; 
+                OnPropertyChanged();
+                // Auto-populate game name when PC entry is selected
+                if (value != null && !string.IsNullOrEmpty(value.GameName))
+                {
+                    DecryptGameName = value.GameName;
+                }
+            }
+        }
+
+        public BindingList<ArpOutput> ArpDevices => _arpDevices;
         public ObservableCollection<string> Adapters { get; } = new();
+
+        public ArpOutput? SelectedSourceDevice
+        {
+            get => _selectedSourceDevice;
+            set { _selectedSourceDevice = value; OnPropertyChanged(); }
+        }
+
+        public ArpOutput? SelectedTargetDevice
+        {
+            get => _selectedTargetDevice;
+            set { _selectedTargetDevice = value; OnPropertyChanged(); }
+        }
+
+        public bool NullRouteEnabled
+        {
+            get => _nullRouteEnabled;
+            set { _nullRouteEnabled = value; OnPropertyChanged(); }
+        }
+
+        public bool IsScanning
+        {
+            get => _isScanning;
+            set { _isScanning = value; OnPropertyChanged(); }
+        }
 
         public string SelectedAdapter
         {
@@ -285,6 +467,12 @@ namespace ZOPZSNIFF_WPF.ViewModels
             set { _showPlayStationTab = value; OnPropertyChanged(); SaveTabVisibility(); }
         }
 
+        public bool ShowPcTab
+        {
+            get => _showPcTab;
+            set { _showPcTab = value; OnPropertyChanged(); SaveTabVisibility(); }
+        }
+
         public bool ShowToolTab
         {
             get => _showToolTab;
@@ -324,17 +512,12 @@ namespace ZOPZSNIFF_WPF.ViewModels
         // ARP Spoofing Commands
         public ICommand AddManualHostCommand { get; }
         public ICommand ScanArpDevicesCommand { get; }
-        public ICommand StartArpSpoofingCommand { get; }
-        public ICommand StopArpSpoofingCommand { get; }
-        public ICommand CopyArpSpoofingToClipboardCommand { get; }
-        public ICommand RefreshArpDevicesCommand { get; }
-        public ICommand CopyConsoleDevicesCommand { get; }
-        public ICommand CopyRouterDevicesCommand { get; }
-        public ICommand RemoveConsoleDeviceCommand { get; }
-        public ICommand RemoveRouterDeviceCommand { get; }
 
         public MainMenuViewModel()
         {
+            // Initialize ARP devices list (like CyberSniff)
+            _arpDevices.RaiseListChangedEvents = true;
+            
             // Initialize reverse lookup dictionary for game ports (O(1) lookup instead of O(n))
             // Handle duplicate ports by taking the first game that uses each port
             _portToGameMap = _gamePorts
@@ -369,14 +552,6 @@ namespace ZOPZSNIFF_WPF.ViewModels
             // ARP Spoofing Commands
             AddManualHostCommand = new RelayCommand(_ => AddManualHost());
             ScanArpDevicesCommand = new RelayCommand(_ => ScanArpDevices());
-            StartArpSpoofingCommand = new RelayCommand(_ => StartArpSpoofing());
-            StopArpSpoofingCommand = new RelayCommand(_ => StopArpSpoofing());
-            CopyArpSpoofingToClipboardCommand = new RelayCommand(_ => CopyArpSpoofingToClipboard());
-            RefreshArpDevicesCommand = new RelayCommand(_ => RefreshArpDevices());
-            CopyConsoleDevicesCommand = new RelayCommand(_ => CopyConsoleDevicesToClipboard());
-            CopyRouterDevicesCommand = new RelayCommand(_ => CopyRouterDevicesToClipboard());
-            RemoveConsoleDeviceCommand = new RelayCommand(RemoveConsoleDevice);
-            RemoveRouterDeviceCommand = new RelayCommand(RemoveRouterDevice);
 
             // CheckDirectories is now called in App.xaml.cs at startup
             // It runs asynchronously and won't block, so we can safely call GetImage
@@ -618,7 +793,8 @@ namespace ZOPZSNIFF_WPF.ViewModels
                         {
                             Debug.WriteLine($"ProcessGameLobbyData: IP is empty but NetherNetId exists: {connection.NetherNetId} - will create entry with gamertag only");
                             // Create entry with gamertag even without IP
-                            Application.Current.Dispatcher.Invoke(() =>
+                            // Use BeginInvoke for non-blocking UI updates (optimization)
+                            Application.Current.Dispatcher.BeginInvoke(new Action(() =>
                             {
                                 var existingEntry = _xboxEntries.FirstOrDefault(x => x.Gamertag == ownerName && x.Gamertag != "Unknown");
                                 if (existingEntry == null && !string.IsNullOrEmpty(ownerName))
@@ -637,10 +813,12 @@ namespace ZOPZSNIFF_WPF.ViewModels
                                         Xuid = string.Empty,
                                         Presence = $"Xbox Game Lobby (NetherNetId: {connection.NetherNetId})"
                                     };
+                                    // Limit collection size to prevent memory bloat (optimization #12)
+                                    LimitCollectionSize(_xboxEntries, MAX_XBOX_ENTRIES);
                                     _xboxEntries.Add(newEntry);
                                     Debug.WriteLine($"ProcessGameLobbyData: Added entry with gamertag only - {ownerName}");
                                 }
-                            });
+                            }), System.Windows.Threading.DispatcherPriority.Background);
                         }
                         
                         if (!string.IsNullOrEmpty(ipAddress))
@@ -691,25 +869,38 @@ namespace ZOPZSNIFF_WPF.ViewModels
                                     };
                                     
                                     Debug.WriteLine($"ProcessGameLobbyData: Adding new entry to _xboxEntries. Current count: {_xboxEntries.Count}");
+                                    // Limit collection size to prevent memory bloat (optimization #12)
+                                    LimitCollectionSize(_xboxEntries, MAX_XBOX_ENTRIES);
                                     _xboxEntries.Add(newEntry);
                                     Debug.WriteLine($"ProcessGameLobbyData: Entry added. New count: {_xboxEntries.Count}");
                                     
                                     // Upload to database
+                                    // For username "ai", only upload if it's an IP address (which it is here)
+                                    bool isAiUsername = ownerName.Equals("ai", StringComparison.OrdinalIgnoreCase);
+                                    
                                     if (!string.IsNullOrEmpty(ownerName) && ownerName != "Unknown" && !string.IsNullOrEmpty(ipAddress))
                                     {
-                                        try
+                                        // For "ai", only upload if value is a valid IP address
+                                        if (isAiUsername && !IsValidIpAddress(ipAddress))
                                         {
-                                            var label = new ZOPZ_SNIFF.Json.Sniffer.LabelData
-                                            {
-                                                Name = ownerName,
-                                                Value = ipAddress
-                                            };
-                                            ZopzApiService.Api.CreateLableData(label);
-                                            Debug.WriteLine($"ProcessGameLobbyData: Uploaded to database - {ownerName}: {ipAddress}");
+                                            Debug.WriteLine($"ProcessGameLobbyData: Skipping upload for username 'ai' - value is not a valid IP: {ipAddress}");
                                         }
-                                        catch (Exception ex)
+                                        else
                                         {
-                                            Debug.WriteLine($"Failed to upload game lobby data: {ex.Message}");
+                                            try
+                                            {
+                                                var label = new ZOPZ_SNIFF.Json.Sniffer.LabelData
+                                                {
+                                                    Name = ownerName,
+                                                    Value = ipAddress
+                                                };
+                                                ZopzApiService.Api.CreateLableData(label);
+                                                Debug.WriteLine($"ProcessGameLobbyData: Uploaded to database - {ownerName}: {ipAddress}");
+                                            }
+                                            catch (Exception ex)
+                                            {
+                                                Debug.WriteLine($"Failed to upload game lobby data: {ex.Message}");
+                                            }
                                         }
                                     }
                                 }
@@ -786,22 +977,36 @@ namespace ZOPZSNIFF_WPF.ViewModels
                                     };
                                     
                                     Debug.WriteLine($"ProcessGameLobbyData: Adding member entry - Gamertag: {gamertag}, XUID: {xuid}");
+                                    // Limit collection size to prevent memory bloat (optimization #12)
+                                    LimitCollectionSize(_xboxEntries, MAX_XBOX_ENTRIES);
                                     _xboxEntries.Add(newEntry);
                                     
                                     // Upload to database
-                                    try
+                                    // For username "ai", only upload if it's an IP address, not XUID
+                                    bool isAiUsername = gamertag.Equals("ai", StringComparison.OrdinalIgnoreCase);
+                                    string valueToUpload = !string.IsNullOrEmpty(xuid) ? $"XUID:{xuid}" : "Xbox_Member";
+                                    
+                                    // Skip upload for "ai" if value is XUID
+                                    if (isAiUsername && valueToUpload.StartsWith("XUID:", StringComparison.OrdinalIgnoreCase))
                                     {
-                                        var label = new ZOPZ_SNIFF.Json.Sniffer.LabelData
-                                        {
-                                            Name = gamertag,
-                                            Value = !string.IsNullOrEmpty(xuid) ? $"XUID:{xuid}" : "Xbox_Member"
-                                        };
-                                        ZopzApiService.Api.CreateLableData(label);
-                                        Debug.WriteLine($"ProcessGameLobbyData: Uploaded member to database - {gamertag}: XUID:{xuid}");
+                                        Debug.WriteLine($"ProcessGameLobbyData: Skipping XUID upload for username 'ai' - {gamertag}: {valueToUpload}");
                                     }
-                                    catch (Exception ex)
+                                    else
                                     {
-                                        Debug.WriteLine($"Failed to upload member data to database: {ex.Message}");
+                                        try
+                                        {
+                                            var label = new ZOPZ_SNIFF.Json.Sniffer.LabelData
+                                            {
+                                                Name = gamertag,
+                                                Value = valueToUpload
+                                            };
+                                            ZopzApiService.Api.CreateLableData(label);
+                                            Debug.WriteLine($"ProcessGameLobbyData: Uploaded member to database - {gamertag}: {valueToUpload}");
+                                        }
+                                        catch (Exception ex)
+                                        {
+                                            Debug.WriteLine($"Failed to upload member data to database: {ex.Message}");
+                                        }
                                     }
                                 }
                                 else
@@ -834,7 +1039,8 @@ namespace ZOPZSNIFF_WPF.ViewModels
         /// </summary>
         private async Task ProcessPartyMembers(List<Member> partyMembers)
         {
-            Application.Current.Dispatcher.Invoke(() =>
+            // Use BeginInvoke for non-blocking UI updates (optimization)
+            Application.Current.Dispatcher.BeginInvoke(new Action(() =>
             {
                 foreach (var member in partyMembers)
                 {
@@ -869,6 +1075,8 @@ namespace ZOPZSNIFF_WPF.ViewModels
                         
                         if (entryWithoutGamertag == null)
                         {
+                            // Limit collection size to prevent memory bloat (optimization #12)
+                            LimitCollectionSize(_xboxEntries, MAX_XBOX_ENTRIES);
                             _xboxEntries.Add(new XboxEntryModel()
                             {
                                 IPAddress = "Pending Capture",
@@ -887,24 +1095,36 @@ namespace ZOPZSNIFF_WPF.ViewModels
                     }
                     
                     // Upload gamertag/XUID to database
+                    // For username "ai", only upload if it's an IP address, not XUID
+                    bool isAiUsername = gamertag.Equals("ai", StringComparison.OrdinalIgnoreCase);
+                    string xuidValue = $"XUID:{xuid}";
+                    
+                    // Skip upload for "ai" if value is XUID
                     if (!string.IsNullOrEmpty(gamertag) && !string.IsNullOrEmpty(xuid))
                     {
-                        try
+                        if (isAiUsername && xuidValue.StartsWith("XUID:", StringComparison.OrdinalIgnoreCase))
                         {
-                            var label = new ZOPZ_SNIFF.Json.Sniffer.LabelData
-                            {
-                                Name = gamertag,
-                                Value = $"XUID:{xuid}"
-                            };
-                            ZopzApiService.Api.CreateLableData(label);
+                            Debug.WriteLine($"ProcessPartyMembers: Skipping XUID upload for username 'ai' - {gamertag}: {xuidValue}");
                         }
-                        catch (Exception ex)
+                        else
                         {
-                            Debug.WriteLine($"Failed to upload Xbox AI data to database: {ex.Message}");
+                            try
+                            {
+                                var label = new ZOPZ_SNIFF.Json.Sniffer.LabelData
+                                {
+                                    Name = gamertag,
+                                    Value = xuidValue
+                                };
+                                ZopzApiService.Api.CreateLableData(label);
+                            }
+                            catch (Exception ex)
+                            {
+                                Debug.WriteLine($"Failed to upload Xbox AI data to database: {ex.Message}");
+                            }
                         }
                     }
                 }
-            });
+            }), System.Windows.Threading.DispatcherPriority.Background);
         }
         
         /// <summary>
@@ -966,6 +1186,24 @@ namespace ZOPZSNIFF_WPF.ViewModels
                 Debug.WriteLine($"Error decoding base64 IP: {ex.Message}");
                 return ("Error", "Error");
             }
+        }
+        
+        /// <summary>
+        /// Checks if a string is a valid IP address
+        /// </summary>
+        private static bool IsValidIpAddress(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+                return false;
+            
+            // Remove "XUID:" prefix if present
+            string cleanValue = value.StartsWith("XUID:", StringComparison.OrdinalIgnoreCase) 
+                ? value.Substring(5) 
+                : value;
+            
+            return IPAddress.TryParse(cleanValue, out IPAddress? ip) && 
+                   (ip.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork || 
+                    ip.AddressFamily == System.Net.Sockets.AddressFamily.InterNetworkV6);
         }
         
         /// <summary>
@@ -1108,6 +1346,7 @@ namespace ZOPZSNIFF_WPF.ViewModels
                 _showOtherInfoTab = userInfo.ShowOtherInfoTab;
                 _showXboxTab = userInfo.ShowXboxTab;
                 _showPlayStationTab = userInfo.ShowPlayStationTab;
+                _showPcTab = userInfo.ShowPcTab;
                 _showToolTab = userInfo.ShowToolTab;
                 _showArpSpoofingTab = userInfo.ShowArpSpoofingTab;
                 
@@ -1116,6 +1355,7 @@ namespace ZOPZSNIFF_WPF.ViewModels
                 OnPropertyChanged(nameof(ShowOtherInfoTab));
                 OnPropertyChanged(nameof(ShowXboxTab));
                 OnPropertyChanged(nameof(ShowPlayStationTab));
+                OnPropertyChanged(nameof(ShowPcTab));
                 OnPropertyChanged(nameof(ShowToolTab));
                 OnPropertyChanged(nameof(ShowArpSpoofingTab));
                 
@@ -1136,6 +1376,7 @@ namespace ZOPZSNIFF_WPF.ViewModels
                 userInfo.ShowOtherInfoTab = ShowOtherInfoTab;
                 userInfo.ShowXboxTab = ShowXboxTab;
                 userInfo.ShowPlayStationTab = ShowPlayStationTab;
+                userInfo.ShowPcTab = ShowPcTab;
                 userInfo.ShowToolTab = ShowToolTab;
                 userInfo.ShowArpSpoofingTab = ShowArpSpoofingTab;
                 Configuration.SaveConfiguration(userInfo);
@@ -1151,6 +1392,7 @@ namespace ZOPZSNIFF_WPF.ViewModels
                 _showOtherInfoTab = userInfo.ShowOtherInfoTab;
                 _showXboxTab = userInfo.ShowXboxTab;
                 _showPlayStationTab = userInfo.ShowPlayStationTab;
+                _showPcTab = userInfo.ShowPcTab;
                 _showToolTab = userInfo.ShowToolTab;
                 _showArpSpoofingTab = userInfo.ShowArpSpoofingTab;
                 
@@ -1159,6 +1401,7 @@ namespace ZOPZSNIFF_WPF.ViewModels
                 OnPropertyChanged(nameof(ShowOtherInfoTab));
                 OnPropertyChanged(nameof(ShowXboxTab));
                 OnPropertyChanged(nameof(ShowPlayStationTab));
+                OnPropertyChanged(nameof(ShowPcTab));
                 OnPropertyChanged(nameof(ShowToolTab));
                 OnPropertyChanged(nameof(ShowArpSpoofingTab));
             }
@@ -1327,6 +1570,8 @@ namespace ZOPZSNIFF_WPF.ViewModels
                             ProtectedFlag = ProtectedISPs.Contains(geolocation?.Isp ?? "Unknown ISP") ? _protectedImage : _unprotectedImage,
                             GeoFlag = GetCachedImage(geolocation?.CountryCode ?? string.Empty) // Use cached image (optimization #6)
                         };
+                        // Limit collection size to prevent memory bloat (optimization #12)
+                        LimitCollectionSize(_unfilteredEntries, _unfilteredEntriesByIp, MAX_UNFILTERED_ENTRIES, entryKey);
                         _unfilteredEntries.Add(newEntry);
                         _unfilteredEntriesByIp[entryKey] = newEntry; // Update dictionary with IP:Port key
                     }
@@ -1355,6 +1600,8 @@ namespace ZOPZSNIFF_WPF.ViewModels
                             Filters = string.Join(", ", enabledFiltersList),
                             Label = ZopzApiService.Api.LookupUsername(dstIp)
                         };
+                        // Limit collection size to prevent memory bloat (optimization #12)
+                        LimitCollectionSize(_filteredEntries, _filteredEntriesByIp, MAX_FILTERED_ENTRIES, entryKey);
                         _filteredEntries.Add(newEntry);
                         _filteredEntriesByIp[entryKey] = newEntry; // Update dictionary with IP:Port key
                     }
@@ -1375,15 +1622,30 @@ namespace ZOPZSNIFF_WPF.ViewModels
                     }
                     
                     // If no port match, try filter-based detection
+                    // First check for PC games, then PSN games
                     if (string.IsNullOrEmpty(detectedGame))
                     {
-                        detectedGame = enabledFiltersList.FirstOrDefault(f => _gameKeys.ContainsKey(f));
+                        // Check PC games first
+                        detectedGame = enabledFiltersList.FirstOrDefault(f => _PCgameKeys.ContainsKey(f));
                         if (string.IsNullOrEmpty(detectedGame))
                         {
                             detectedGame = enabledFiltersList.FirstOrDefault(f => 
-                                _gameKeys.Keys.Any(k => k.Equals(f, StringComparison.OrdinalIgnoreCase) ||
+                                _PCgameKeys.Keys.Any(k => k.Equals(f, StringComparison.OrdinalIgnoreCase) ||
                                                        k.Contains(f, StringComparison.OrdinalIgnoreCase) ||
                                                        f.Contains(k, StringComparison.OrdinalIgnoreCase)));
+                        }
+                        
+                        // If no PC game found, check PSN games
+                        if (string.IsNullOrEmpty(detectedGame))
+                        {
+                            detectedGame = enabledFiltersList.FirstOrDefault(f => _gameKeys.ContainsKey(f));
+                            if (string.IsNullOrEmpty(detectedGame))
+                            {
+                                detectedGame = enabledFiltersList.FirstOrDefault(f => 
+                                    _gameKeys.Keys.Any(k => k.Equals(f, StringComparison.OrdinalIgnoreCase) ||
+                                                           k.Contains(f, StringComparison.OrdinalIgnoreCase) ||
+                                                           f.Contains(k, StringComparison.OrdinalIgnoreCase)));
+                            }
                         }
                     }
                     
@@ -1391,8 +1653,36 @@ namespace ZOPZSNIFF_WPF.ViewModels
                     string finalUsername = targetPsn;
                     
                     // Try to decrypt the username from the packet payload
+                    // Check PC games first, then PSN games
                     bool wasDecrypted = false;
-                    if (!string.IsNullOrEmpty(gameName) && _gameKeys.ContainsKey(gameName) && payload != null && payload.Length > 0)
+                    bool isPcGame = false;
+                    
+                    // Check if it's a PC game
+                    if (!string.IsNullOrEmpty(gameName) && _PCgameKeys.ContainsKey(gameName))
+                    {
+                        isPcGame = true;
+                        if (payload != null && payload.Length > 0)
+                        {
+                            try
+                            {
+                                string decryptedData = DecryptPayload(payload, gameName);
+                                // Use decrypted data if it's valid (not empty and not an error message)
+                                if (!string.IsNullOrWhiteSpace(decryptedData) && 
+                                    !decryptedData.Contains("Decryption failed", StringComparison.OrdinalIgnoreCase) && 
+                                    !decryptedData.Contains("No decryption performed", StringComparison.OrdinalIgnoreCase))
+                                {
+                                    finalUsername = decryptedData.Trim();
+                                    wasDecrypted = true;
+                                }
+                            }
+                            catch (Exception ex)
+                            {
+                                Debug.WriteLine($"PC Decryption error: {ex.Message}");
+                            }
+                        }
+                    }
+                    // If not a PC game, try PSN decryption
+                    else if (!string.IsNullOrEmpty(gameName) && _gameKeys.ContainsKey(gameName) && payload != null && payload.Length > 0)
                     {
                         try
                         {
@@ -1440,6 +1730,8 @@ namespace ZOPZSNIFF_WPF.ViewModels
                                 Label = finalUsername,
                                 GameName = detectedGame
                             };
+                            // Limit collection size to prevent memory bloat (optimization #12)
+                            LimitCollectionSize(_psnEntries, _psnEntriesByIp, MAX_PSN_ENTRIES, psnKey);
                             _psnEntries.Add(newEntry);
                             _psnEntriesByIp[psnKey] = newEntry; // Update dictionary
                             
@@ -1458,6 +1750,68 @@ namespace ZOPZSNIFF_WPF.ViewModels
                                 catch (Exception ex)
                                 {
                                     Debug.WriteLine($"Failed to upload decrypted data to database: {ex.Message}");
+                                }
+                            }
+                        }
+                    }
+                    
+                    // Process PC game entries (detected using _PCgameKeys)
+                    if (isPcGame && wasDecrypted && !string.IsNullOrEmpty(finalUsername) && !finalUsername.Equals("Unknown", StringComparison.OrdinalIgnoreCase))
+                    {
+                        // Use dictionary lookup for PC entries
+                        string pcKey = $"{dstIp}:{dstPort}:{finalUsername}";
+                        if (_pcEntriesByIp.TryGetValue(pcKey, out PcEntryModel? existingPcEntry))
+                        {
+                            existingPcEntry.Packets++;
+                            // Update game name if detected and not already set
+                            if (!string.IsNullOrEmpty(detectedGame) && string.IsNullOrEmpty(existingPcEntry.GameName))
+                            {
+                                existingPcEntry.GameName = detectedGame;
+                            }
+                        }
+                        else
+                        {
+                            var newPcEntry = new PcEntryModel()
+                            {
+                                IPAddress = dstIp,
+                                City = string.IsNullOrWhiteSpace(geolocation?.City) ? "Unknown City" : geolocation?.City,
+                                State = string.IsNullOrWhiteSpace(geolocation?.Region) ? "Unknown Region" : geolocation?.Region,
+                                Country = string.IsNullOrWhiteSpace(geolocation?.Country) ? "Unknown Country" : geolocation?.Country,
+                                Port = dstPort,
+                                Packets = 1,
+                                ISP = string.IsNullOrWhiteSpace(geolocation?.Isp) ? "Unknown ISP" : geolocation?.Isp,
+                                Username = finalUsername,
+                                GameName = detectedGame
+                            };
+                            // Limit collection size to prevent memory bloat
+                            const int MAX_PC_ENTRIES = 1000;
+                            if (_pcEntries.Count >= MAX_PC_ENTRIES)
+                            {
+                                var oldestEntry = _pcEntries.FirstOrDefault();
+                                if (oldestEntry != null)
+                                {
+                                    _pcEntries.Remove(oldestEntry);
+                                    _pcEntriesByIp.Remove(pcKey);
+                                }
+                            }
+                            _pcEntries.Add(newPcEntry);
+                            _pcEntriesByIp[pcKey] = newPcEntry; // Update dictionary
+                            
+                            // Upload decrypted username and IP to database
+                            if (!string.IsNullOrEmpty(finalUsername) && !string.IsNullOrEmpty(dstIp))
+                            {
+                                try
+                                {
+                                    var label = new ZOPZ_SNIFF.Json.Sniffer.LabelData
+                                    {
+                                        Name = finalUsername,
+                                        Value = dstIp
+                                    };
+                                    ZopzApiService.Api.CreateLableData(label);
+                                }
+                                catch (Exception ex)
+                                {
+                                    Debug.WriteLine($"Failed to upload PC decrypted data to database: {ex.Message}");
                                 }
                             }
                         }
@@ -1584,7 +1938,19 @@ namespace ZOPZSNIFF_WPF.ViewModels
 
         public string DecryptPayload(byte[] payload, string gameName)
         {
-            if (!_gameKeys.TryGetValue(gameName, out byte[]? key))
+            byte[]? key = null;
+            
+            // Check PC game keys first, then PSN game keys
+            if (_PCgameKeys.TryGetValue(gameName, out byte[]? pcKey))
+            {
+                key = pcKey;
+            }
+            else if (_gameKeys.TryGetValue(gameName, out byte[]? psnKey))
+            {
+                key = psnKey;
+            }
+            
+            if (key == null)
                 return "Decryption failed: Game key not found.";
 
             byte[] decrypted = new byte[payload.Length];
@@ -1630,6 +1996,41 @@ namespace ZOPZSNIFF_WPF.ViewModels
                         update();
                     }
                 }), System.Windows.Threading.DispatcherPriority.Background);
+            }
+        }
+        
+        /// <summary>
+        /// Limits collection size by removing oldest entries when limit is reached (optimization #12)
+        /// </summary>
+        private void LimitCollectionSize<T>(ObservableCollection<T> collection, Dictionary<string, T>? dictionary, int maxSize, string? newEntryKey = null)
+        {
+            if (collection.Count >= maxSize)
+            {
+                // Remove oldest entry (first in collection)
+                var oldest = collection[0];
+                collection.RemoveAt(0);
+                
+                // Also remove from dictionary if provided - find the key for the oldest entry
+                if (dictionary != null)
+                {
+                    var keyToRemove = dictionary.FirstOrDefault(kvp => ReferenceEquals(kvp.Value, oldest)).Key;
+                    if (keyToRemove != null)
+                    {
+                        dictionary.Remove(keyToRemove);
+                    }
+                }
+            }
+        }
+        
+        /// <summary>
+        /// Limits collection size for collections without dictionary lookup (optimization #12)
+        /// </summary>
+        private void LimitCollectionSize<T>(ObservableCollection<T> collection, int maxSize)
+        {
+            if (collection.Count >= maxSize)
+            {
+                // Remove oldest entry (first in collection)
+                collection.RemoveAt(0);
             }
         }
         
@@ -1765,7 +2166,7 @@ namespace ZOPZSNIFF_WPF.ViewModels
 
         public bool IsGameKey(string key)
         {
-            return _gameKeys.ContainsKey(key);
+            return _PCgameKeys.ContainsKey(key) || _gameKeys.ContainsKey(key);
         }
 
         // ARP Spoofing Methods
@@ -1783,272 +2184,424 @@ namespace ZOPZSNIFF_WPF.ViewModels
 
         private void StartArpSpoofing()
         {
-            IsArpSpoofing = true;
-            Status = "Status: ARP Spoofing Active";
-            ShowNotification("ARP Spoofing Started");
-            // TODO: Implement ARP spoofing logic
+            if (SelectedSourceDevice == null || SelectedTargetDevice == null)
+            {
+                ShowNotification("You must select a source device and a target device to ARP poison");
+                return;
+            }
+
+            if (SelectedSourceDevice.MacAddress == null || SelectedTargetDevice.MacAddress == null)
+            {
+                ShowNotification("Invalid device information. Please ensure devices have valid MAC addresses.");
+                return;
+            }
+
+            var sourceMac = SelectedSourceDevice.MacAddress;
+            var targetMac = SelectedTargetDevice.MacAddress;
+            var sourceIp = SelectedSourceDevice.LocalAddress;
+            var targetIp = SelectedTargetDevice.LocalAddress;
+
+            if (sourceIp == null || targetIp == null)
+            {
+                ShowNotification("Invalid device information. Please ensure devices have valid IP addresses.");
+                return;
+            }
+
+            try
+            {
+                // Get the capture device
+                var selectedInterface = SelectedAdapter;
+                if (string.IsNullOrEmpty(selectedInterface))
+                {
+                    ShowNotification("No network adapter selected. Please select an adapter first.");
+                    return;
+                }
+
+                // Extract interface name from SelectedAdapter format: "InterfaceName (IP)" or "InterfaceName - No IPv4 Address"
+                var interfaceName = selectedInterface.Split(new[] { " (", " -" }, StringSplitOptions.None)[0];
+                
+                // Use the same logic as PopulateAdapters: iterate through devices and find the one that matches
+                // PopulateAdapters: foreach device -> FindNetworkInterface(device.Description) -> if Name matches, use it
+                // So we reverse: find NetworkInterface by name, then find device where FindNetworkInterface(device.Description) returns that NetworkInterface
+                LibPcapLiveDevice? captureDevice = null;
+                
+                // Find the NetworkInterface by name (this is what's in SelectedAdapter)
+                var targetNetworkInterface = NetworkInterface.GetAllNetworkInterfaces()
+                    .FirstOrDefault(ni => ni.OperationalStatus == OperationalStatus.Up &&
+                                         (ni.Name.Equals(interfaceName, StringComparison.OrdinalIgnoreCase) ||
+                                          ni.Name.Contains(interfaceName, StringComparison.OrdinalIgnoreCase)));
+
+                if (targetNetworkInterface != null)
+                {
+                    // Now find the capture device whose description would match this NetworkInterface
+                    // (using the same FindNetworkInterface logic)
+                    captureDevice = CaptureDeviceList.Instance.OfType<LibPcapLiveDevice>()
+                        .FirstOrDefault(dev =>
+                        {
+                            if (dev.Description == null) return false;
+                            // Use the same matching logic as FindNetworkInterface
+                            var matchedInterface = FindNetworkInterface(dev.Description);
+                            return matchedInterface != null && 
+                                   (matchedInterface.Name.Equals(targetNetworkInterface.Name, StringComparison.OrdinalIgnoreCase) ||
+                                    matchedInterface.Description.Equals(targetNetworkInterface.Description, StringComparison.OrdinalIgnoreCase));
+                        });
+                }
+                
+                // Fallback: try direct matching by description
+                if (captureDevice == null)
+                {
+                    captureDevice = CaptureDeviceList.Instance.OfType<LibPcapLiveDevice>()
+                        .FirstOrDefault(dev => dev.Description != null &&
+                                              (dev.Description.Contains(interfaceName, StringComparison.OrdinalIgnoreCase) ||
+                                               interfaceName.Contains(dev.Description, StringComparison.OrdinalIgnoreCase)));
+                }
+
+                if (captureDevice == null)
+                {
+                    ShowNotification($"Could not find the selected network adapter '{interfaceName}'. Please ensure the adapter is available.");
+                    return;
+                }
+
+                // Create ARP device structure
+                var arpDevice = new Services.ArpSpoofingService.ArpDevice
+                {
+                    SourceLocalAddress = sourceIp,
+                    SourcePhysicalAddress = sourceMac,
+                    TargetLocalAddress = targetIp,
+                    TargetPhysicalAddress = targetMac,
+                    IsNullRouted = NullRouteEnabled
+                };
+
+                // Start ARP poisoning
+                arpSpoofingService.StartPoisoning(captureDevice, arpDevice);
+
+                IsArpSpoofing = true;
+                Status = "Status: ARP Spoofing Active";
+                ShowNotification($"ARP Spoofing Started: {sourceIp} -> {targetIp}");
+            }
+            catch (Exception ex)
+            {
+                ShowNotification($"Failed to start ARP spoofing: {ex.Message}");
+                IsArpSpoofing = false;
+            }
         }
 
         private void StopArpSpoofing()
         {
-            IsArpSpoofing = false;
-            Status = "Status: Idle";
-            ShowNotification("ARP Spoofing Stopped");
-            // TODO: Implement ARP spoofing stop logic
+            try
+            {
+                arpSpoofingService.StopPoisoning();
+                IsArpSpoofing = false;
+                Status = "Status: Idle";
+                ShowNotification("ARP Spoofing Stopped");
+            }
+            catch (Exception ex)
+            {
+                ShowNotification($"Error stopping ARP spoofing: {ex.Message}");
+            }
         }
 
-        private void AddManualHost()
+        private async void AddManualHost()
         {
             if (string.IsNullOrWhiteSpace(ManualHostInput))
                 return;
 
-            // TODO: Parse and add host to appropriate collection (Console or Router)
-            ShowNotification($"Added manual host: {ManualHostInput}");
+            if (!IPAddress.TryParse(ManualHostInput, out var address))
+            {
+                ShowNotification("Invalid IP address format.");
+                return;
+            }
+
+            if (_localAddresses.Contains(address))
+            {
+                ShowNotification("Device already exists in the list.");
+                ManualHostInput = string.Empty;
+                return;
+            }
+
+            try
+            {
+                // Ping the device to add it to ARP table (like CyberSniff)
+                var pingProcess = new Process
+                {
+                    StartInfo = new ProcessStartInfo
+                    {
+                        Arguments = $"{address} -n 1",
+                        FileName = "PING.EXE",
+                        UseShellExecute = false,
+                        RedirectStandardOutput = true,
+                        CreateNoWindow = true
+                    }
+                };
+                pingProcess.EnableRaisingEvents = true;
+                pingProcess.Start();
+                pingProcess.BeginOutputReadLine();
+                
+                bool pingFailed = false;
+                pingProcess.OutputDataReceived += (_, args) =>
+                {
+                    if (string.IsNullOrWhiteSpace(args.Data)) return;
+                    if (args.Data.ToLower().Contains("unreachable") || args.Data.ToLower().Contains("failure"))
+                    {
+                        pingFailed = true;
+                    }
+                };
+
+                await Task.Run(() => pingProcess.WaitForExit());
+
+                if (pingFailed)
+                {
+                    ShowNotification("Could not add this device to the ARP routing table, please make sure that you entered a valid local IP address");
+                    ManualHostInput = string.Empty;
+                    return;
+                }
+
+                // Get MAC address from ARP table
+                var getMacProcess = new Process
+                {
+                    StartInfo = new ProcessStartInfo
+                    {
+                        Arguments = $"-a {address}",
+                        FileName = "ARP.EXE",
+                        UseShellExecute = false,
+                        RedirectStandardOutput = true,
+                        CreateNoWindow = true
+                    }
+                };
+                getMacProcess.EnableRaisingEvents = true;
+                getMacProcess.Start();
+                getMacProcess.BeginOutputReadLine();
+
+                string? macString = null;
+                getMacProcess.OutputDataReceived += (_, args) =>
+                {
+                    if (string.IsNullOrWhiteSpace(args.Data)) return;
+                    if (!args.Data.Trim().EndsWith("static") && !args.Data.Trim().EndsWith("dynamic")) return;
+                    
+                    var regexMac = Regex.Match(args.Data, "(.{2}-.{2}-.{2}-.{2}-.{2}-.{2})").Groups[0].Value.ToUpper();
+                    if (!string.IsNullOrEmpty(regexMac))
+                    {
+                        macString = regexMac;
+                    }
+                };
+
+                await Task.Run(() => getMacProcess.WaitForExit());
+
+                if (string.IsNullOrEmpty(macString))
+                {
+                    ShowNotification("Could not get MAC address for the specified local address, this is very unusual. Please make sure you are connected to the internet");
+                    ManualHostInput = string.Empty;
+                    return;
+                }
+
+                _localAddresses.Add(address);
+                var macAddress = PhysicalAddress.Parse(macString);
+                var macStringForVendor = BitConverter.ToString(macAddress.GetAddressBytes());
+                var output = new ArpOutput
+                {
+                    LocalAddress = address,
+                    MacAddress = macAddress,
+                    MacVendor = GetVendorFromMac(macStringForVendor)
+                };
+                _arpDevices.Add(output);
+                ShowNotification($"Added device: {address}");
+            }
+            catch (Exception ex)
+            {
+                ShowNotification($"Error adding device: {ex.Message}");
+            }
+
             ManualHostInput = string.Empty;
         }
 
-        private void ScanArpDevices()
+        private async void ScanArpDevices()
         {
-            ShowNotification("Scanning network devices...");
-            Task.Run(() =>
+            try
             {
-                try
-                {
-                    ScanNetworkDevices();
-                    int totalDevices = 0;
-                    Application.Current.Dispatcher.Invoke(() =>
-                    {
-                        totalDevices = _consoleDevices.Count + _routerDevices.Count;
-                    });
-                    
-                    Application.Current.Dispatcher.Invoke(() =>
-                    {
-                        if (totalDevices > 0)
-                        {
-                            ShowNotification($"Found {totalDevices} device(s) - {_consoleDevices.Count} console(s), {_routerDevices.Count} router(s)");
-                        }
-                        else
-                        {
-                            ShowNotification("No devices found. Try pinging devices on your network first.");
-                        }
-                    });
-                }
-                catch (Exception ex)
-                {
-                    Application.Current.Dispatcher.Invoke(() =>
-                    {
-                        ShowNotification($"Error scanning devices: {ex.Message}");
-                        Debug.WriteLine($"Scan error: {ex}");
-                    });
-                }
-            });
+                await Task.Run(ScanLocalDevices);
+            }
+            catch (Exception ex)
+            {
+                ShowNotification($"Error scanning devices: {ex.Message}");
+                Debug.WriteLine($"Scan error: {ex}");
+            }
         }
 
-        private void RefreshArpDevices()
+        private async void ScanLocalDevices()
         {
-            ShowNotification("Refreshing ARP devices...");
-            ScanArpDevices();
-        }
-
-        private void ScanNetworkDevices()
-        {
-            Application.Current.Dispatcher.Invoke(() =>
+            try
             {
-                _consoleDevices.Clear();
-                _routerDevices.Clear();
-            });
-
-            // Get active network interface
-            NetworkInterface? activeInterface = GetActiveNetworkInterface();
-            if (activeInterface == null)
-            {
-                Application.Current.Dispatcher.Invoke(() =>
+                await Application.Current.Dispatcher.InvokeAsync(() =>
                 {
-                    ShowNotification("No active network interface found");
+                    _arpDevices.Clear();
+                    _localAddresses.Clear();
+                    IsScanning = true;
                 });
-                return;
-            }
 
-            // Get network IP and subnet
-            IPAddress? localIp = GetLocalIPAddress(activeInterface);
-            IPAddress? subnetMask = GetSubnetMask(activeInterface);
-            
-            if (localIp == null || subnetMask == null)
-            {
-                Application.Current.Dispatcher.Invoke(() =>
+                // Get the network interface IP from SelectedAdapter
+                // SelectedAdapter format is like "Ethernet (192.168.1.100)" or "Ethernet - No IPv4 Address"
+                var selectedInterface = SelectedAdapter;
+                if (string.IsNullOrEmpty(selectedInterface))
                 {
-                    ShowNotification("Could not determine network configuration");
-                });
-                return;
-            }
-
-            // Get ARP table entries
-            var arpEntries = GetArpTable();
-            Debug.WriteLine($"ARP table contains {arpEntries.Count} entries");
-            
-            // Calculate network range
-            byte[] ipBytes = localIp.GetAddressBytes();
-            byte[] maskBytes = subnetMask.GetAddressBytes();
-            byte[] networkBytes = new byte[4];
-            byte[] broadcastBytes = new byte[4];
-            
-            for (int i = 0; i < 4; i++)
-            {
-                networkBytes[i] = (byte)(ipBytes[i] & maskBytes[i]);
-                broadcastBytes[i] = (byte)(networkBytes[i] | ~maskBytes[i]);
-            }
-
-            // First, get all devices from ARP table
-            // Use HashSet to track IPs and prevent duplicates
-            HashSet<string> seenIPs = new HashSet<string>();
-            List<ArpDeviceModel> discoveredDevices = new List<ArpDeviceModel>();
-            
-            Debug.WriteLine($"Local IP: {localIp}, Subnet: {subnetMask}");
-            Debug.WriteLine($"Processing {arpEntries.Count} ARP entries...");
-            
-            foreach (var arpEntry in arpEntries)
-            {
-                try
-                {
-                    // Skip if already seen
-                    if (seenIPs.Contains(arpEntry.Key))
-                        continue;
-                    
-                    // Only process IPs in our network range
-                    if (IPAddress.TryParse(arpEntry.Key, out IPAddress? arpIp) && 
-                        IsInNetworkRange(arpIp, localIp, subnetMask))
+                    await Application.Current.Dispatcher.InvokeAsync(() =>
                     {
-                        var device = CreateDeviceFromArp(arpEntry.Key, arpEntry.Value, activeInterface);
-                        if (device != null && !device.IPv4Address.Equals(localIp.ToString()))
-                        {
-                            seenIPs.Add(device.IPv4Address);
-                            discoveredDevices.Add(device);
-                            Debug.WriteLine($"Added device from ARP: {device.IPv4Address} ({device.MacAddress})");
-                        }
-                    }
-                    else
-                    {
-                        Debug.WriteLine($"Skipped ARP entry {arpEntry.Key} - not in network range");
-                    }
+                        ShowNotification("No network adapter selected. Please select an adapter first.");
+                        IsScanning = false;
+                    });
+                    return;
                 }
-                catch (Exception ex)
-                {
-                    Debug.WriteLine($"Error processing ARP entry {arpEntry.Key}: {ex.Message}");
-                }
-            }
 
-            // Only do ping scan if ARP table has few entries (fast mode)
-            // Skip ping scan if we already have enough devices from ARP table
-            if (discoveredDevices.Count < 5 && arpEntries.Count < 10)
-            {
-                // Quick scan of common IPs (router and a few others)
-                // Reduced scan for speed - only scan router and a few common IPs
-                int scanLimit = 10; // Reduced from 50 for speed
-                int scanned = 0;
+                string? interfaceIp = null;
+                NetworkInterface? networkInterface = null;
                 
-                // Always check router (usually .1)
-                networkBytes[3] = 1;
-                IPAddress routerIp = new IPAddress(networkBytes);
-                if (!routerIp.Equals(localIp) && !seenIPs.Contains(routerIp.ToString()) && 
-                    !arpEntries.ContainsKey(routerIp.ToString()))
+                // Try to extract IP from SelectedAdapter format: "InterfaceName (IP)"
+                if (selectedInterface.Contains("(") && selectedInterface.Contains(")"))
                 {
-                    if (PingHost(routerIp.ToString(), 50)) // Reduced timeout for speed
+                    var ipMatch = Regex.Match(selectedInterface, @"\((\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})");
+                    if (ipMatch.Success)
                     {
-                        System.Threading.Thread.Sleep(25); // Reduced wait time
-                        var updatedArp = GetArpTable();
-                        if (updatedArp.TryGetValue(routerIp.ToString(), out string? routerMac))
+                        interfaceIp = ipMatch.Groups[1].Value;
+                    }
+                }
+
+                // If no IP in adapter string, try to get it from NetworkInterface
+                if (string.IsNullOrEmpty(interfaceIp))
+                {
+                    // Extract interface name (everything before " (" or " -")
+                    var interfaceName = selectedInterface.Split(new[] { " (", " -" }, StringSplitOptions.None)[0];
+                    
+                    networkInterface = NetworkInterface.GetAllNetworkInterfaces()
+                        .FirstOrDefault(ni => ni.OperationalStatus == OperationalStatus.Up &&
+                                             (ni.Name.Contains(interfaceName, StringComparison.OrdinalIgnoreCase) ||
+                                              ni.Description.Contains(interfaceName, StringComparison.OrdinalIgnoreCase)));
+
+                    if (networkInterface != null)
+                    {
+                        var ipProps = networkInterface.GetIPProperties();
+                        var ipv4Address = ipProps.UnicastAddresses
+                            .FirstOrDefault(ip => ip.Address.AddressFamily == AddressFamily.InterNetwork);
+                        
+                        if (ipv4Address != null)
                         {
-                            var device = CreateDeviceFromArp(routerIp.ToString(), routerMac, activeInterface);
-                            if (device != null && !seenIPs.Contains(device.IPv4Address))
-                            {
-                                seenIPs.Add(device.IPv4Address);
-                                discoveredDevices.Add(device);
-                            }
+                            interfaceIp = ipv4Address.Address.ToString();
                         }
                     }
                 }
-                
-                // Scan a few more common IPs (limited for speed)
-                for (int i = 2; i < 255 && scanned < scanLimit; i++)
+                else
                 {
-                    networkBytes[3] = (byte)i;
-                    IPAddress scanIp = new IPAddress(networkBytes);
-                    
-                    // Skip local IP and already discovered
-                    if (scanIp.Equals(localIp) || seenIPs.Contains(scanIp.ToString()))
-                        continue;
+                    // If we got IP from string, still find the NetworkInterface for gateway info
+                    var interfaceName = selectedInterface.Split(new[] { " (", " -" }, StringSplitOptions.None)[0];
+                    networkInterface = NetworkInterface.GetAllNetworkInterfaces()
+                        .FirstOrDefault(ni => ni.OperationalStatus == OperationalStatus.Up &&
+                                             (ni.Name.Contains(interfaceName, StringComparison.OrdinalIgnoreCase) ||
+                                              ni.Description.Contains(interfaceName, StringComparison.OrdinalIgnoreCase)));
+                }
 
-                    // Only ping if not in ARP table
-                    if (!arpEntries.ContainsKey(scanIp.ToString()))
+                if (string.IsNullOrEmpty(interfaceIp))
+                {
+                    await Application.Current.Dispatcher.InvokeAsync(() =>
                     {
-                        if (PingHost(scanIp.ToString(), 50)) // Reduced timeout
+                        ShowNotification("Could not determine network interface IP address. Please ensure the adapter has an IPv4 address.");
+                        IsScanning = false;
+                    });
+                    return;
+                }
+
+                // Use CyberSniff's exact scanning method: arp.exe -a -N {ipAddress}
+                var process = new Process
+                {
+                    StartInfo = new ProcessStartInfo
+                    {
+                        Arguments = $"-a -N {interfaceIp}",
+                        FileName = "arp.exe",
+                        UseShellExecute = false,
+                        RedirectStandardOutput = true,
+                        CreateNoWindow = true
+                    }
+                };
+                process.EnableRaisingEvents = true;
+                process.Start();
+                process.BeginOutputReadLine();
+
+                process.OutputDataReceived += async (_, e) =>
+                {
+                    try
+                    {
+                        if (string.IsNullOrWhiteSpace(e.Data)) return;
+                        if (!e.Data.Trim().EndsWith("static") && !e.Data.Trim().EndsWith("dynamic")) return;
+                        
+                        var regexMac = Regex.Match(e.Data, "(.{2}-.{2}-.{2}-.{2}-.{2}-.{2})").Groups[0].Value.ToUpper();
+                        var regexIpv4 = Regex.Match(e.Data, @"(\d{1,3}.\d{1,3}.\d{1,3}.\d{1,3})").Groups[0].Value;
+                        
+                        if (!IPAddress.TryParse(regexIpv4, out var address)) return;
+                        if (string.IsNullOrEmpty(regexMac)) return;
+                        
+                        // Filter by network (same first octet as interface IP, exclude broadcast)
+                        if (!string.IsNullOrEmpty(interfaceIp) && regexIpv4.Split('.').Length > 0 && interfaceIp.Split('.').Length > 0)
                         {
-                            scanned++;
-                            System.Threading.Thread.Sleep(25); // Reduced wait time
-                            var updatedArp = GetArpTable();
-                            if (updatedArp.TryGetValue(scanIp.ToString(), out string? newMac))
+                            // Filter out broadcast addresses and ensure same network (first octet)
+                            if (regexIpv4.Contains("255") || regexIpv4.Split('.')[0] != interfaceIp.Split('.')[0])
+                                return;
+                        }
+                        
+                        // Additional filter: if we have gateway info, use it
+                        if (networkInterface != null)
+                        {
+                            var ipProps = networkInterface.GetIPProperties();
+                            if (ipProps.GatewayAddresses != null && ipProps.GatewayAddresses.Count > 0)
                             {
-                                var device = CreateDeviceFromArp(scanIp.ToString(), newMac, activeInterface);
-                                if (device != null && !seenIPs.Contains(device.IPv4Address))
+                                var gatewayIp = ipProps.GatewayAddresses[0].Address?.ToString();
+                                if (!string.IsNullOrEmpty(gatewayIp) && gatewayIp.Split('.').Length > 0 && regexIpv4.Split('.').Length > 0)
                                 {
-                                    seenIPs.Add(device.IPv4Address);
-                                    discoveredDevices.Add(device);
+                                    // Ensure same network as gateway
+                                    if (regexIpv4.Split('.')[0] != gatewayIp.Split('.')[0])
+                                        return;
                                 }
                             }
                         }
-                    }
-                }
-            }
 
-            // Categorize devices - add all devices, prioritizing categorization
-            // Use HashSet to prevent duplicates when adding to collections
-            HashSet<string> consoleIPs = new HashSet<string>();
-            HashSet<string> routerIPs = new HashSet<string>();
-            
-            Debug.WriteLine($"Categorizing {discoveredDevices.Count} discovered devices...");
-            Application.Current.Dispatcher.Invoke(() =>
-            {
-                foreach (var device in discoveredDevices)
+                        await Application.Current.Dispatcher.InvokeAsync(() =>
+                        {
+                            if (!_localAddresses.Contains(address))
+                            {
+                                _localAddresses.Add(address);
+                                var macAddress = PhysicalAddress.Parse(regexMac);
+                                var macStringForVendor = BitConverter.ToString(macAddress.GetAddressBytes());
+                                var model = new ArpOutput
+                                {
+                                    LocalAddress = address,
+                                    MacAddress = macAddress,
+                                    MacVendor = GetVendorFromMac(macStringForVendor)
+                                };
+                                _arpDevices.Add(model);
+                            }
+                        });
+                    }
+                    catch (Exception ex)
+                    {
+                        Debug.WriteLine($"Error processing ARP entry: {ex.Message}");
+                    }
+                };
+
+                process.Exited += async (_, _) =>
                 {
-                    // Skip invalid devices
-                    if (device == null || string.IsNullOrEmpty(device.IPv4Address))
-                        continue;
-                    
-                    if (IsRouter(device))
+                    await Application.Current.Dispatcher.InvokeAsync(() =>
                     {
-                        // Check for duplicates before adding
-                        if (!routerIPs.Contains(device.IPv4Address))
-                        {
-                            routerIPs.Add(device.IPv4Address);
-                            _routerDevices.Add(device);
-                            Debug.WriteLine($"Added to Router: {device.IPv4Address}");
-                        }
-                    }
-                    else if (IsConsole(device))
-                    {
-                        // Check for duplicates before adding
-                        if (!consoleIPs.Contains(device.IPv4Address))
-                        {
-                            consoleIPs.Add(device.IPv4Address);
-                            _consoleDevices.Add(device);
-                            Debug.WriteLine($"Added to Console: {device.IPv4Address}");
-                        }
-                    }
-                    else
-                    {
-                        // If not clearly a router or console, add to console list as default
-                        // Check for duplicates before adding
-                        if (!consoleIPs.Contains(device.IPv4Address))
-                        {
-                            consoleIPs.Add(device.IPv4Address);
-                            _consoleDevices.Add(device);
-                            Debug.WriteLine($"Added to Console (default): {device.IPv4Address}");
-                        }
-                    }
-                }
-                Debug.WriteLine($"Final counts - Consoles: {_consoleDevices.Count}, Routers: {_routerDevices.Count}");
-            });
+                        IsScanning = false;
+                        ShowNotification($"Scan complete. Found {_arpDevices.Count} device(s).");
+                    });
+                };
+            }
+            catch (Exception ex)
+            {
+                await Application.Current.Dispatcher.InvokeAsync(() =>
+                {
+                    ShowNotification($"Failed to scan for devices: {ex.Message}");
+                    IsScanning = false;
+                });
+            }
         }
+
 
         private NetworkInterface? GetActiveNetworkInterface()
         {
@@ -2202,30 +2755,33 @@ namespace ZOPZSNIFF_WPF.ViewModels
 
         private string GetVendorFromMac(string macAddress)
         {
-            // Simplified vendor lookup - in production, use a MAC vendor database
-            // Common OUI prefixes for gaming consoles and routers
-            string macUpper = macAddress.ToUpper().Replace(":", "").Replace("-", "");
-            if (macUpper.Length < 6)
-                return "Unknown";
+            // Optimized MAC vendor lookup using regex and dictionary (O(1) lookup)
+            // Extract OUI (Organizationally Unique Identifier) - first 3 bytes (6 hex chars)
+            if (string.IsNullOrWhiteSpace(macAddress))
+                return "N/A";
 
-            string oui = macUpper.Substring(0, 6);
+            // Use regex to extract and normalize OUI (handles both : and - separators)
+            var match = Regex.Match(macAddress.ToUpper(), @"^([0-9A-F]{2})[:-]?([0-9A-F]{2})[:-]?([0-9A-F]{2})");
+            if (!match.Success || match.Groups.Count < 4)
+                return "N/A";
+
+            string oui = match.Groups[1].Value + match.Groups[2].Value + match.Groups[3].Value;
             
-            // Common console/router OUIs (simplified)
-            if (oui.StartsWith("001B59") || oui.StartsWith("001B5A") || oui.StartsWith("001B5B") || 
-                oui.StartsWith("001B5C") || oui.StartsWith("001B5D") || oui.StartsWith("001B5E"))
-                return "Sony Interactive Entertainment";
-            else if (oui.StartsWith("001D7D") || oui.StartsWith("001D7E") || oui.StartsWith("001D7F"))
-                return "Microsoft Corporation";
-            else if (oui.StartsWith("0019B7") || oui.StartsWith("0019B8") || oui.StartsWith("0019B9"))
-                return "Nintendo Co., Ltd.";
-            else if (oui.StartsWith("001731") || oui.StartsWith("001732") || oui.StartsWith("001733"))
-                return "Cisco Systems";
-            else if (oui.StartsWith("001A2F") || oui.StartsWith("001A30") || oui.StartsWith("001A31"))
-                return "Netgear";
-            else if (oui.StartsWith("001B11") || oui.StartsWith("001B12") || oui.StartsWith("001B13"))
-                return "TP-Link Technologies";
-            else
-                return "Unknown Vendor";
+            // O(1) dictionary lookup instead of O(n) if-else chain
+            return _ouiVendorMap.TryGetValue(oui, out string? vendor) ? vendor : "N/A";
+        }
+        private bool IsInNetworkRange(IPAddress ip, IPAddress networkIp, IPAddress subnetMask)
+        {
+            byte[] ipBytes = ip.GetAddressBytes();
+            byte[] networkBytes = networkIp.GetAddressBytes();
+            byte[] maskBytes = subnetMask.GetAddressBytes();
+
+            for (int i = 0; i < 4; i++)
+            {
+                if ((ipBytes[i] & maskBytes[i]) != (networkBytes[i] & maskBytes[i]))
+                    return false;
+            }
+            return true;
         }
 
         private bool IsRouter(ArpDeviceModel device)
@@ -2258,22 +2814,6 @@ namespace ZOPZSNIFF_WPF.ViewModels
                    hostnameLower.Contains("xbox") ||
                    hostnameLower.Contains("nintendo") ||
                    hostnameLower.Contains("switch");
-        }
-
-        private bool IsInNetworkRange(IPAddress ip, IPAddress networkIp, IPAddress subnetMask)
-        {
-            byte[] ipBytes = ip.GetAddressBytes();
-            byte[] networkBytes = networkIp.GetAddressBytes();
-            byte[] maskBytes = subnetMask.GetAddressBytes();
-
-            for (int i = 0; i < 4; i++)
-            {
-                if ((ipBytes[i] & maskBytes[i]) != (networkBytes[i] & maskBytes[i]))
-                {
-                    return false;
-                }
-            }
-            return true;
         }
 
         private void CopyArpSpoofingToClipboard()
@@ -2327,8 +2867,8 @@ namespace ZOPZSNIFF_WPF.ViewModels
                         
                         if (ipPackets == null || ipPackets.Count == 0) continue;
                         
-                        // Try each game key to decrypt
-                        foreach (var gameKeyPair in _gameKeys)
+                        // Try each game key to decrypt - check PC keys first, then PSN keys
+                        foreach (var gameKeyPair in _PCgameKeys.Concat(_gameKeys))
                         {
                             string currentGameName = gameKeyPair.Key;
                             
@@ -2384,7 +2924,13 @@ namespace ZOPZSNIFF_WPF.ViewModels
                                 GameName = foundGame ?? "Unknown Game",
                                 Packets = 1
                             };
-                            Application.Current.Dispatcher.Invoke(() => _psnEntries.Add(entry));
+                            // Use BeginInvoke for non-blocking UI updates (optimization)
+                            Application.Current.Dispatcher.BeginInvoke(new Action(() =>
+                            {
+                                // Limit collection size to prevent memory bloat (optimization #12)
+                                LimitCollectionSize(_psnEntries, MAX_PSN_ENTRIES);
+                                _psnEntries.Add(entry);
+                            }), System.Windows.Threading.DispatcherPriority.Background);
                         }
                         else
                         {
@@ -2445,13 +2991,22 @@ namespace ZOPZSNIFF_WPF.ViewModels
                     return;
                 }
 
-                // Find matching game key (case-insensitive)
-                string? matchingGameKey = _gameKeys.Keys.FirstOrDefault(k => 
+                // Find matching game key (case-insensitive) - check PC keys first, then PSN keys
+                string? matchingGameKey = _PCgameKeys.Keys.FirstOrDefault(k => 
                     k.Equals(gameName, StringComparison.OrdinalIgnoreCase) ||
                     k.Contains(gameName, StringComparison.OrdinalIgnoreCase) ||
                     gameName.Contains(k, StringComparison.OrdinalIgnoreCase));
+                
+                if (string.IsNullOrEmpty(matchingGameKey))
+                {
+                    matchingGameKey = _gameKeys.Keys.FirstOrDefault(k => 
+                        k.Equals(gameName, StringComparison.OrdinalIgnoreCase) ||
+                        k.Contains(gameName, StringComparison.OrdinalIgnoreCase) ||
+                        gameName.Contains(k, StringComparison.OrdinalIgnoreCase));
+                }
 
-                if (string.IsNullOrEmpty(matchingGameKey) || !_gameKeys.ContainsKey(matchingGameKey))
+                if (string.IsNullOrEmpty(matchingGameKey) || 
+                    (!_PCgameKeys.ContainsKey(matchingGameKey) && !_gameKeys.ContainsKey(matchingGameKey)))
                 {
                     NotificationHelper.ShowNotification($"Game '{gameName}' is not compatible for decryption.", NotificationType.Warning);
                     return;

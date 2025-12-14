@@ -1,7 +1,9 @@
 using System;
+using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Input;
 using ZOPZSNIFF_WPF.Helpers;
 using ZOPZSNIFF_WPF.ViewModels;
@@ -14,8 +16,30 @@ namespace ZOPZSNIFF_WPF.Views
         public SettingsView()
         {
             InitializeComponent();
-            DataContext = new SettingsViewModel();
-            StateChanged += SettingsView_StateChanged;
+            var viewModel = new SettingsViewModel();
+            DataContext = viewModel;
+            
+            // Subscribe to chat messages collection changes to auto-scroll
+            viewModel.ChatMessages.CollectionChanged += (s, e) =>
+            {
+                if (ChatScrollViewer != null)
+                {
+                    // Delay scroll to ensure UI is updated
+                    Dispatcher.BeginInvoke(new Action(() =>
+                    {
+                        ChatScrollViewer.ScrollToEnd();
+                    }), System.Windows.Threading.DispatcherPriority.Loaded);
+                }
+            };
+            
+            // Auto-connect to chat
+            Loaded += async (s, e) =>
+            {
+                if (!viewModel.IsChatConnected)
+                {
+                    await viewModel.ConnectChatAsync();
+                }
+            };
         }
 
         private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -26,41 +50,28 @@ namespace ZOPZSNIFF_WPF.Views
             }
         }
 
-        private void WindowButtonsCanvas_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        private void MinimizeButton_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
-            var position = e.GetPosition(this);
-            
-            // Check if click is in the button area (top right, 70px from right for all 3 buttons)
-            if (position.Y <= 34 && position.X >= ActualWidth - 70)
+            WindowState = WindowState.Minimized;
+        }
+
+        private void MaximizeButton_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (WindowState == WindowState.Maximized)
             {
-                // Determine which button was clicked
-                // Buttons are 20px wide, positioned at: Close (0), Maximize (25), Minimize (50) from right
-                if (position.X >= ActualWidth - 70 && position.X < ActualWidth - 50)
-                {
-                    // Minimize button (Right 50, Width 20)
-                    WindowState = WindowState.Minimized;
-                    e.Handled = true;
-                }
-                else if (position.X >= ActualWidth - 45 && position.X < ActualWidth - 25)
-                {
-                    // Maximize button (Right 25, Width 20)
-                    if (WindowState == WindowState.Maximized)
-                    {
-                        WindowState = WindowState.Normal;
-                    }
-                    else
-                    {
-                        WindowState = WindowState.Maximized;
-                    }
-                    e.Handled = true;
-                }
-                else if (position.X >= ActualWidth - 20)
-                {
-                    // Close button (Right 0, Width 20)
-                    Close();
-                    e.Handled = true;
-                }
+                WindowState = WindowState.Normal;
+                MaximizeIcon.Text = "☐";
             }
+            else
+            {
+                WindowState = WindowState.Maximized;
+                MaximizeIcon.Text = "❐";
+            }
+        }
+
+        private void CloseButton_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            Close();
         }
 
         private void WindowButton_MouseEnter(object sender, MouseEventArgs e)
@@ -95,13 +106,6 @@ namespace ZOPZSNIFF_WPF.Views
             }
         }
 
-        private void SettingsView_StateChanged(object sender, EventArgs e)
-        {
-            if (MaximizeIcon != null)
-            {
-                MaximizeIcon.Text = WindowState == WindowState.Maximized ? "❐" : "☐";
-            }
-        }
 
         private void LogoutButton_Click(object sender, RoutedEventArgs e)
         {
@@ -128,7 +132,11 @@ namespace ZOPZSNIFF_WPF.Views
 
         private void Window_Closing(object sender, System.ComponentModel.CancelEventArgs e)
         {
-            // Cleanup if needed
+            // Disconnect chat on window close
+            if (DataContext is SettingsViewModel vm)
+            {
+                vm.DisconnectChatCommand.Execute(null);
+            }
         }
 
         private void PortFilter_KeyDown(object sender, KeyEventArgs e)
@@ -145,6 +153,18 @@ namespace ZOPZSNIFF_WPF.Views
             if (e.Key == Key.Enter && DataContext is SettingsViewModel vm)
             {
                 vm.AddISPCommand.Execute(null);
+                e.Handled = true;
+            }
+        }
+
+        private void ChatMessage_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter && DataContext is SettingsViewModel vm)
+            {
+                if (vm.SendChatMessageCommand.CanExecute(null))
+                {
+                    vm.SendChatMessageCommand.Execute(null);
+                }
                 e.Handled = true;
             }
         }
@@ -182,73 +202,18 @@ namespace ZOPZSNIFF_WPF.Views
             }
         }
 
-        private void DeleteLabel_Click(object sender, RoutedEventArgs e)
-        {
-            if (DataContext is SettingsViewModel vm && sender is MenuItem)
-            {
-                if (sender is MenuItem item && item.DataContext is LabelItem label)
-                {
-                    vm.DeleteLabelCommand.Execute(label);
-                }
-            }
-        }
-
-        private void RemovePort_Click(object sender, RoutedEventArgs e)
-        {
-            if (DataContext is SettingsViewModel vm)
-            {
-                // Handle Chip delete event - the DataContext of the Chip is the PortChipItem
-                if (sender is MaterialDesignThemes.Wpf.Chip chip && chip.DataContext is ViewModels.PortChipItem portItem)
-                {
-                    vm.RemovePort(portItem.Port);
-                }
-            }
-        }
-
-        private void RemoveISP_Click(object sender, RoutedEventArgs e)
-        {
-            if (DataContext is SettingsViewModel vm)
-            {
-                // Handle Chip delete event - the DataContext of the Chip is the IspChipItem
-                if (sender is MaterialDesignThemes.Wpf.Chip chip && chip.DataContext is ViewModels.IspChipItem ispItem)
-                {
-                    vm.RemoveISP(ispItem.ISP);
-                }
-            }
-        }
-
-        private void FilterCheckBox_Checked(object sender, RoutedEventArgs e)
-        {
-            if (DataContext is SettingsViewModel vm && sender is System.Windows.Controls.CheckBox checkBox && checkBox.Tag is string filterName)
-            {
-                vm.ToggleFilter(filterName);
-            }
-        }
-
-        private void FilterCheckBox_Unchecked(object sender, RoutedEventArgs e)
-        {
-            if (DataContext is SettingsViewModel vm && sender is System.Windows.Controls.CheckBox checkBox && checkBox.Tag is string filterName)
-            {
-                vm.ToggleFilter(filterName);
-            }
-        }
-
         private void ClearSelectedLabelRow(object sender, RoutedEventArgs e)
         {
             if (DataContext is SettingsViewModel vm)
             {
-                // Find the DataGrid in the Labels tab
-                var tabControl = FindName("TabControl") as System.Windows.Controls.TabControl;
-                if (tabControl != null)
+                if (sender is MenuItem menuItem)
                 {
-                    var labelsTab = tabControl.Items.OfType<TabItem>().FirstOrDefault(t => t.Header?.ToString() == "Saved Labels");
-                    if (labelsTab?.Content is Grid grid)
+                    var contextMenu = menuItem.Parent as ContextMenu;
+                    if (contextMenu?.PlacementTarget is DataGrid dataGrid)
                     {
-                        var dataGrid = grid.Children.OfType<DataGrid>().FirstOrDefault();
-                        if (dataGrid?.SelectedItem is ViewModels.LabelItem labelItem)
+                        if (dataGrid.SelectedItem is ViewModels.LabelItem labelItem)
                         {
-                            // Remove the selected item from the collection
-                            vm.Labels.Remove(labelItem);
+                            vm.DeleteLabelCommand.Execute(labelItem);
                         }
                     }
                 }
@@ -257,13 +222,53 @@ namespace ZOPZSNIFF_WPF.Views
 
         private void LabelSearch_KeyDown(object sender, KeyEventArgs e)
         {
-            if (e.Key == Key.Enter && DataContext is SettingsViewModel vm)
+            // Search is handled automatically via binding
+        }
+
+        private void RemovePort_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is MaterialDesignThemes.Wpf.Chip chip && chip.DataContext is ViewModels.PortChipItem portItem)
             {
-                // Filter labels based on search text
-                // This is handled by the ViewModel's LabelSearchText property binding
-                e.Handled = true;
+                if (DataContext is SettingsViewModel vm)
+                {
+                    vm.RemovePortCommand.Execute(portItem.Port);
+                }
+            }
+        }
+
+        private void RemoveISP_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is MaterialDesignThemes.Wpf.Chip chip && chip.DataContext is ViewModels.IspChipItem ispItem)
+            {
+                if (DataContext is SettingsViewModel vm)
+                {
+                    vm.RemoveISPCommand.Execute(ispItem.ISP);
+                }
+            }
+        }
+
+        private void EmojiButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (EmojiPopup != null)
+            {
+                EmojiPopup.IsOpen = !EmojiPopup.IsOpen;
+            }
+        }
+
+        private void EmojiPicker_EmojiSelected(object? sender, string emoji)
+        {
+            if (DataContext is SettingsViewModel vm && ChatMessageTextBox != null)
+            {
+                var currentText = vm.ChatMessageText ?? string.Empty;
+                vm.ChatMessageText = currentText + emoji;
+                ChatMessageTextBox.Focus();
+                ChatMessageTextBox.CaretIndex = vm.ChatMessageText.Length;
+            }
+            if (EmojiPopup != null)
+            {
+                EmojiPopup.IsOpen = false;
             }
         }
     }
-}
 
+}
